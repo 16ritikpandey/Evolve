@@ -4,8 +4,6 @@ A platform where student innovators find teammates, mentors and investors for th
 
 **Live:** https://evolve-website-wheat.vercel.app
 
-<!-- Add 2-3 screenshots here: landing page, student dashboard, AI matches -->
-
 ## Features
 
 - Separate dashboards for students, mentors and investors
@@ -14,6 +12,22 @@ A platform where student innovators find teammates, mentors and investors for th
 - Real-time chat with typing indicators (Socket.IO)
 - Project bounties that members can claim with submitted work
 - Notifications, connection requests and an investor watchlist
+
+## Screenshots
+
+Taken from a local run with sample data.
+
+**Landing page**
+
+![Landing page](docs/screenshots/landing.jpg)
+
+**Student dashboard**
+
+![Student dashboard](docs/screenshots/dashboard.png)
+
+**AI mentor finder**
+
+![AI mentor finder](docs/screenshots/find-mentors.png)
 
 ## Tech stack
 
