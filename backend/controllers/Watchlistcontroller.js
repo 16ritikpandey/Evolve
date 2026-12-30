@@ -10,7 +10,7 @@ exports.addToWatchlist = async (req, res, next) => {
   try {
     const investorId = req.user.userId;
     const { projectId } = req.params;
-    const { notes } = req.body;
+    const { notes } = req.body || {};
 
     // Confirm project exists
     const project = await Project.findById(projectId);
@@ -137,7 +137,7 @@ exports.updateNotes = async (req, res, next) => {
   try {
     const investorId = req.user.userId;
     const { projectId } = req.params;
-    const { notes } = req.body;
+    const { notes } = req.body || {};
 
     if (typeof notes !== 'string') {
       return res.status(400).json({ message: 'Notes must be a string' });

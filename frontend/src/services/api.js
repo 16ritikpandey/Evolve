@@ -45,7 +45,7 @@ export const projectAPI = {
         api.delete(`/projects/${projectId}/team/${userId}`),
     inviteTeammate: (projectId, userId) => api.post(`/projects/${projectId}/invite`, { userId }),
     updateVisibility: (projectId, visibility) =>
-        api.put(`/projects/${projectId}/visibility`, { visibility }),
+        api.patch(`/projects/${projectId}/visibility`, { visibility }),
     // Micro-Bounty Endpoints
     createBounty: (id, data) => api.post(`/projects/${id}/bounties`, data),
     claimBounty: (id, bountyId) => api.post(`/projects/${id}/bounties/${bountyId}/claim`),
@@ -147,7 +147,7 @@ export const aiAPI = {
 // WATCHLIST API
 export const watchlistAPI = {
     getWatchlist: () => api.get('/watchlist'),
-    addToWatchlist: (projectId) => api.post('/watchlist', { projectId }),
+    addToWatchlist: (projectId) => api.post(`/watchlist/${projectId}`),
     removeFromWatchlist: (projectId) => api.delete(`/watchlist/${projectId}`),
 };
 
