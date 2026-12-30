@@ -2,7 +2,9 @@
 
 A platform where student innovators find teammates, mentors and investors for their projects.
 
-**Live:** https://evolve-website-wheat.vercel.app
+**Live:** https://evolve-iota-peach.vercel.app
+
+The API runs on a free Render instance, so the first request after a quiet period can take about a minute.
 
 ## Features
 
