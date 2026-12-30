@@ -1,6 +1,12 @@
 import React, { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { Link } from "react-router-dom";
+import { SOCIAL_LINKS } from "../config";
+
+const SOCIAL_ICONS = {
+  GitHub: "M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22",
+  LinkedIn: "M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z M2 9h4v12H2z M4 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
+};
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -31,38 +37,19 @@ const Footer = () => {
   const linkGroups = [
     {
       title: "COMPANY",
-      mobileHidden: true,
       links: [
         { name: "About Us", href: "/about" },
         { name: "Example Journeys", href: "/success-stories" },
         { name: "Events & Hackathons", href: "/events" },
-        { name: "Careers", href: "/careers" },
-      ],
-    },
-    {
-      title: "RESOURCES",
-      links: [
-        { name: "Startup Blog", href: "/blog" },
-        { name: "Pitch Templates", href: "/templates" },
-        { name: "Help Center", href: "/help" },
       ],
     },
     {
       title: "CONNECT",
       links: [
         { name: "Contact Us", href: "/contact" },
-        { name: "Newsletter", href: "/newsletter" },
-        { name: "Privacy Policy", href: "/privacy" },
-        { name: "Terms of Service", href: "/terms" },
+        { name: "Get Started", href: "/get-started" },
       ],
     },
-  ];
-
-  const socialLinks = [
-    { label: "X", href: "#", icon: "M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z" },
-    { label: "LinkedIn", href: "#", icon: "M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z M2 9h4v12H2z M4 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" },
-    { label: "Instagram", href: "#", icon: "M2 2h20v20H2z M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z M17.5 6.5h.01" },
-    { label: "Email", href: "#", icon: "M22 6L12 13 2 6M2 4h20v16H2z" },
   ];
 
   return (
@@ -160,12 +147,11 @@ const Footer = () => {
           </h1>
         </div>
 
-        {/* Grid: 2 cols on mobile (RESOURCES + CONNECT), 3 cols on desktop */}
-        <div ref={gridRef} className="relative grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-10 md:gap-12 mb-16 md:mb-20 max-w-5xl mx-auto">
+        {/* Link groups */}
+        <div ref={gridRef} className="relative grid grid-cols-2 gap-x-6 gap-y-10 md:gap-12 mb-16 md:mb-20 max-w-3xl mx-auto">
           {linkGroups.map((group, idx) => (
             <motion.div
               key={group.title}
-              className={group.mobileHidden ? "hidden md:block" : ""}
               initial={{ opacity: 0, y: 40 }}
               animate={gridInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: idx * 0.12, ease: [0.22, 1, 0.36, 1] }}
@@ -226,11 +212,13 @@ const Footer = () => {
 
           {/* Social Links */}
           <div className="flex-1 flex justify-center md:justify-start gap-4 md:gap-5 w-full">
-            {socialLinks.map((social, i) => (
+            {SOCIAL_LINKS.map((social, i) => (
               <motion.a
                 key={social.label}
                 href={social.href}
-                onClick={(e) => e.preventDefault()}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.label}
                 initial={{ opacity: 0, y: 20 }}
                 animate={bottomInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.5, delay: i * 0.08 + 0.2 }}
@@ -239,7 +227,7 @@ const Footer = () => {
                 className="relative w-12 h-12 md:w-14 md:h-14 flex items-center justify-center rounded-full border border-[#ea580c] text-[#ea580c] transition-colors duration-300 hover:bg-[#ea580c] hover:text-white shadow-[0_0_15px_rgba(234,88,12,0.3)] hover:shadow-[0_0_30px_rgba(234,88,12,0.6)]"
               >
                 <svg className="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d={social.icon} />
+                  <path d={SOCIAL_ICONS[social.label]} />
                 </svg>
               </motion.a>
             ))}

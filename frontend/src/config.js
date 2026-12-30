@@ -8,3 +8,8 @@ export const SOCIAL_LOGINS = (import.meta.env.VITE_SOCIAL_LOGINS || '')
     .split(',')
     .map((name) => name.trim().toLowerCase())
     .filter(Boolean);
+
+export const SOCIAL_LINKS = [
+  { label: 'GitHub', href: 'https://github.com/16ritikpandey' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ritik-pandey-5883532a7' },
+];

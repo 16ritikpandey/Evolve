@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { getLenis } from '../hooks/useLenis';
+import { SOCIAL_LINKS } from '../config';
 
 const menuItems = [
   { name: 'Events', path: '/events' },
@@ -288,16 +289,11 @@ const Navbar = () => {
 
           {/* Socials */}
           <div className="flex flex-row flex-wrap md:flex-col justify-center md:justify-end gap-2 md:gap-2 max-w-[300px] md:max-w-none">
-            {[
-              { label: 'X (Twitter)', href: 'https://twitter.com' },
-              { label: 'LinkedIn', href: 'https://linkedin.com' },
-              { label: 'Instagram', href: 'https://instagram.com' },
-              { label: 'Email', href: 'mailto:hello@pt.com' },
-            ].map(({ label, href }) => (
+            {SOCIAL_LINKS.map(({ label, href }) => (
               <a 
                 key={label} 
                 href={href}
-                target={href.startsWith('http') ? '_blank' : undefined}
+                target="_blank"
                 rel="noopener noreferrer"
                 className="border-[1.5px] border-orange-500/50 text-orange-500 px-4 md:px-[16px] py-1 md:py-[5px] rounded-full text-[10px] md:text-[0.75rem] font-medium no-underline text-center transition-all duration-300 hover:bg-orange-500 hover:text-white"
               >
