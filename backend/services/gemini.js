@@ -3,7 +3,14 @@ const { GoogleGenerativeAI } = require("@google/generative-ai");
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 // Give up on a slow call so the skill backup can answer
 const requestOptions = { timeout: 15000 };
-const flashModel = genAI.getGenerativeModel({ model: "gemini-3.8-flash" }, requestOptions);
+// One sentence per match needs little thinking, and the ranking is already done if this times out
+const flashModel = genAI.getGenerativeModel(
+  {
+    model: "gemini-3.8-flash",
+    generationConfig: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "low" } },
+  },
+  { timeout: 30000 }
+);
 const embeddingModel = genAI.getGenerativeModel({ model: "gemini-embedding-001" }, requestOptions);
 
 async function getEmbedding(text) {
