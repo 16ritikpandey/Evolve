@@ -1,7 +1,7 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
 import axios from "axios";
 import { initSocket, disconnectSocket } from "../services/socket";
-import api from "../services/api";
+import api, { authAPI } from "../services/api";
 
 const AuthContext = createContext();
 
@@ -110,9 +110,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   // 2. Login Function
-  const login = async (email, password) => {
-    const res = await api.post("/auth/login", { email, password });
-
+  const startSession = (res) => {
     localStorage.setItem("token", res.data.token);
     localStorage.setItem("user", JSON.stringify(res.data.user));
 
@@ -124,6 +122,11 @@ export const AuthProvider = ({ children }) => {
     return res.data.user;
   };
 
+  const login = async (email, password) =>
+    startSession(await api.post("/auth/login", { email, password }));
+
+  const demoLogin = async (role) => startSession(await authAPI.demoLogin(role));
+
   // 3. Logout Function
   const logout = () => {
     localStorage.removeItem("token");
@@ -134,7 +137,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, setUser, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, setUser, login, demoLogin, logout, loading }}>
       {children}
     </AuthContext.Provider>
   );

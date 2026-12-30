@@ -39,6 +39,10 @@ const userSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    isDemo: {
+      type: Boolean,
+      default: false,
+    },
     hasCompletedOnboarding: {
       type: Boolean,
       default: false,

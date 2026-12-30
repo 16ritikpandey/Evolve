@@ -70,9 +70,10 @@ if (process.env.NODE_ENV === "development") {
 }
 
 // --- Rate Limiting ---
+// One dashboard load makes about 20 requests
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: 600,
   message: { message: "Too many requests, please try again later." },
   standardHeaders: true,
   legacyHeaders: false,
@@ -134,6 +135,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/", apiLimiter);
 app.use("/api/auth/login", authLimiter);
 app.use("/api/auth/register", authLimiter);
+app.use("/api/auth/demo", authLimiter);
 app.use('/api/watchlist', watchlistRoutes);
 
 app.use('/api/ai', require('./routes/ai'));
@@ -168,6 +170,7 @@ io.use((socket, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     socket.userId = decoded.userId;
+    socket.isDemo = Boolean(decoded.isDemo);
     next();
   } catch (err) {
     next(new Error("Invalid token"));
@@ -183,6 +186,7 @@ io.on("connection", (socket) => {
 
   // --- Existing Messaging Logic ---
   socket.on("send_message", async ({ recipientId, content }) => {
+    if (socket.isDemo) return;
     try {
       const message = new Message({
         sender: socket.userId,
@@ -201,10 +205,12 @@ io.on("connection", (socket) => {
 
   // --- Existing Typing Logic ---
   socket.on("typing", ({ recipientId }) => {
+    if (socket.isDemo) return;
     io.to(recipientId).emit("user_typing", { userId: socket.userId });
   });
 
   socket.on("stop_typing", ({ recipientId }) => {
+    if (socket.isDemo) return;
     io.to(recipientId).emit("user_stop_typing", { userId: socket.userId });
   });
 
@@ -228,7 +234,14 @@ io.on("connection", (socket) => {
 if (require.main === module) {
   mongoose
     .connect(process.env.MONGO_URI)
-    .then(() => console.log("MongoDB connected"))
+    .then(() => {
+      console.log("MongoDB connected");
+      if (process.env.DEMO_MODE === "true") {
+        require("./demo/seed")()
+          .then(() => console.log("Demo data ready"))
+          .catch((err) => console.error("Demo seed failed:", err.message));
+      }
+    })
     .catch((err) => {
       console.error("DB Error:", err.message);
       process.exit(1);

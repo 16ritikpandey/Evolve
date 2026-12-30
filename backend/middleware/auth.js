@@ -18,6 +18,17 @@ module.exports = (req, res, next) => {
       return res.status(401).json({ message: 'Invalid token payload' });
     }
 
+    // Demo logins are public, so they can only read. AI matching has its own limits in demoAi.
+    if (decoded.isDemo) {
+      req.user.isDemo = true;
+      if (!['GET', 'HEAD'].includes(req.method) && req.baseUrl !== '/api/ai') {
+        return res.status(403).json({
+          message: 'This is a demo account, so changes are not saved',
+          code: 'DEMO_READ_ONLY',
+        });
+      }
+    }
+
     next();
   } catch (err) {
     res.status(401).json({ message: 'Invalid token' });

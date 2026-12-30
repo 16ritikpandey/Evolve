@@ -90,6 +90,10 @@ const Messages = () => {
 
     const handleSend = async () => {
         if (!messageInput.trim() || sending || !selectedConv) return;
+        if (user?.isDemo) {
+            window.dispatchEvent(new CustomEvent('demo_read_only'));
+            return;
+        }
         setSending(true);
 
         const socket = getSocket();

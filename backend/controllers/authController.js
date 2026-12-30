@@ -2,6 +2,7 @@ const User = require('../models/User');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { demoUserIds } = require('../demo/data');
 
 // REGISTER
 exports.register = async (req, res, next) => {
@@ -53,8 +54,9 @@ exports.login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
+    // Demo accounts have no password, so nobody can log in to them here
     const user = await User.findOne({ email });
-    if (!user) {
+    if (!user?.password || !password) {
       return res.status(400).json({ message: 'Invalid credentials' });
     }
 
@@ -82,6 +84,31 @@ exports.login = async (req, res, next) => {
       }
     });
 
+  } catch (error) {
+    next(error);
+  }
+};
+
+// DEMO LOGIN
+exports.demoLogin = async (req, res, next) => {
+  try {
+    if (process.env.DEMO_MODE !== 'true') {
+      return res.status(404).json({ message: 'Demo is not available' });
+    }
+
+    const role = ['student', 'mentor', 'investor'].find((r) => r === req.body?.role);
+    const user = role && await User.findById(demoUserIds[role]).select('-password');
+    if (!user) {
+      return res.status(400).json({ message: 'Unknown demo role' });
+    }
+
+    const token = jwt.sign(
+      { userId: user._id, isDemo: true },
+      process.env.JWT_SECRET,
+      { expiresIn: '2h' }
+    );
+
+    res.json({ token, user });
   } catch (error) {
     next(error);
   }

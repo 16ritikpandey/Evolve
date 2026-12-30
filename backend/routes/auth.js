@@ -5,6 +5,7 @@ const jwt = require('jsonwebtoken');
 const { 
   register, 
   login, 
+  demoLogin,
   getMe, 
   completeOnboarding,
   changePassword,
@@ -26,6 +27,9 @@ router.post('/register', register);
 
 // User Login
 router.post('/login', login);
+
+// Demo Login (no password, read-only)
+router.post('/demo', demoLogin);
 
 // Get Current User (Session check)
 router.get('/me', auth, getMe);

@@ -6,6 +6,12 @@ A platform where student innovators find teammates, mentors and investors for th
 
 The API runs on a free Render instance, so the first request after a quiet period can take about a minute.
 
+## Try the demo
+
+Open [the login page](https://evolve-iota-peach.vercel.app/get-started) and pick **Student**, **Mentor** or **Investor** under the login form. There is no sign up and no password.
+
+The people and projects in the demo are made up. Demo accounts can look at everything but cannot change data, and AI matching works on the sample projects.
+
 ## Features
 
 - Separate dashboards for students, mentors and investors
@@ -75,6 +81,8 @@ ML_SERVICE_URL=
 Google and GitHub login are optional: without their client IDs the server starts with email login only.
 
 `frontend/.env` (see `frontend/.env.example`) sets `VITE_API_URL` and, when social login is set up, `VITE_SOCIAL_LOGINS=google,github`.
+
+Set `DEMO_MODE=true` for the backend and `VITE_DEMO_LOGIN=true` for the frontend to get the demo login. On start, the backend adds the sample data from `backend/demo` and clears anything other users left on the demo accounts.
 
 ## Deploy
 

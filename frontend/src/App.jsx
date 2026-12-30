@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop";
 import MainLayout from "./layouts/MainLayout";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import DemoNotice from "./components/DemoNotice";
 import useLenis from "./hooks/useLenis";
 
 // Lazy loading all route components to significantly improve initial page load speed
@@ -30,6 +31,7 @@ function App() {
   return (
     <>
       <ScrollToTop />
+      <DemoNotice />
       {/* Fallback UI while lazy-loaded components are downloading */}
       <Suspense
         fallback={

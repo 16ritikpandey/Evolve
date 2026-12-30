@@ -5,6 +5,7 @@ import Discovery from '../../pages/investor/InvestorDiscover';
 import Portfolio from '../../pages/investor/Portfolio';
 import MyProfile from '../../pages/shared/Myprofile';
 import Messages from '../../pages/shared/Messages';
+import ComingSoon from '../../pages/shared/CommingSoon';
 
 const InvestorDashboard_main = ({ activeTab }) => {
   
@@ -25,7 +26,8 @@ const InvestorDashboard_main = ({ activeTab }) => {
       {/* Portfolio Management */}
       {currentTab === 'portfolio' && <Portfolio />}
 
-      
+      {currentTab === 'analytics' && <ComingSoon />}
+
       {/* Shared Components */}
       {currentTab === 'messages' && <Messages />}
       {currentTab === 'myprofile' && <MyProfile />}

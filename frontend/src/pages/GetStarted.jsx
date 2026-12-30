@@ -4,10 +4,12 @@ import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
-import { API_URL, SOCIAL_LOGINS } from '../config';
+import { API_URL, DEMO_LOGIN, SOCIAL_LOGINS } from '../config';
+
+const DEMO_HOME = { student: '/dashboard', mentor: '/mentor/dashboard', investor: '/investor' };
 
 const GetStarted = () => {
-    const { login, setUser } = useAuth();
+    const { login, demoLogin, setUser } = useAuth();
     const navigate = useNavigate();
     const canvasRef = useRef(null);
     const [isLogin, setIsLogin] = useState(true);
@@ -204,6 +206,19 @@ const GetStarted = () => {
             } else {
                 setErrors({ server: errorMessage || 'Connection failed. Please try again.' });
             }
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleDemo = async (role) => {
+        setErrors({});
+        setIsLoading(true);
+        try {
+            await demoLogin(role);
+            navigate(DEMO_HOME[role]);
+        } catch (err) {
+            setErrors({ server: err.response?.data?.message || 'The demo could not start. The server may be waking up, so try again in a minute.' });
         } finally {
             setIsLoading(false);
         }
@@ -536,6 +551,25 @@ const GetStarted = () => {
                                     )}
                                 </div>
                                 </>
+                                )}
+
+                                {DEMO_LOGIN && (
+                                <div className="mt-5 sm:mt-6">
+                                    <p className="text-center text-xs sm:text-sm text-white/60 mb-3">Or try the demo, no sign up needed</p>
+                                    <div className="grid grid-cols-3 gap-3">
+                                        {Object.keys(DEMO_HOME).map((role) => (
+                                            <button
+                                                key={role}
+                                                type="button"
+                                                disabled={isLoading}
+                                                onClick={() => handleDemo(role)}
+                                                className="px-2 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-xs sm:text-sm font-medium capitalize hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-orange-500/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                            >
+                                                {role}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
                                 )}
 
                                 {/* Toggle Mode */}

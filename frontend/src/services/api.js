@@ -24,6 +24,19 @@ api.interceptors.request.use(
 );
 
 
+// Demo accounts are read-only: let the demo notice explain a refused change.
+// Marking things as read happens on its own, so it stays silent.
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        const isDemoBlock = error.response?.data?.code === 'DEMO_READ_ONLY';
+        if (isDemoBlock && !/\/read(-all)?$/.test(error.config.url)) {
+            window.dispatchEvent(new CustomEvent('demo_read_only'));
+        }
+        return Promise.reject(error);
+    }
+);
+
 // PROJECTS API
 export const projectAPI = {
     getAll: (params) => api.get('/projects', { params }),
@@ -127,6 +140,7 @@ export const applicationAPI = {
 
 // AUTH API
 export const authAPI = {
+    demoLogin: (role) => api.post('/auth/demo', { role }),
     getMe: () => api.get('/auth/me'),
     completeOnboarding: (data) => api.patch('/auth/onboarding', data),
     changePassword: (data) => api.put('/auth/change-password', data),

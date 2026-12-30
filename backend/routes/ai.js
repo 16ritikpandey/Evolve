@@ -4,6 +4,7 @@ const { getEmbedding, cosineSimilarity, generateMatchReasons } = require("../ser
 const Project = require("../models/Project");
 const User = require("../models/User");
 const auth = require("../middleware/auth");
+const demoAi = require("../middleware/demoAi");
 
 // Every call here costs Gemini quota, so a login is required
 router.use(auth);
@@ -63,7 +64,7 @@ function getReason(reasonMap, user, index, defaultText) {
 }
 
 // POST /api/ai/suggest-teammates/:projectId
-router.post("/suggest-teammates/:projectId", async (req, res) => {
+router.post("/suggest-teammates/:projectId", demoAi("teammate"), async (req, res) => {
   try {
     // Populate creator to get the 'Home College' for the boost logic
     const project = await Project.findById(req.params.projectId).populate("creator", "college");
@@ -138,7 +139,7 @@ router.post("/suggest-teammates/:projectId", async (req, res) => {
 });
 
 // POST /api/ai/suggest-mentors/:projectId
-router.post("/suggest-mentors/:projectId", async (req, res) => {
+router.post("/suggest-mentors/:projectId", demoAi("mentor"), async (req, res) => {
   try {
     const project = await Project.findById(req.params.projectId).populate("creator", "college");
     if (!project) return res.status(404).json({ message: "Project not found" });
