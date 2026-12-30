@@ -10,8 +10,8 @@ import {
   ArrowUpRight, X, ChevronDown, Star, Sparkles, LayoutGrid,
   List, Filter, CheckCheck, Clock, Flame
 } from 'lucide-react';
-import { connectionAPI } from '../../services/api';
-import api from '../../services/api';
+import api, { connectionAPI, projectAPI } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // ─────────────────────────────────────────────
@@ -19,11 +19,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 // ─────────────────────────────────────────────
 
 const SECTORS = [
-  'All', 'AI / ML', 'FinTech', 'EdTech', 'HealthTech',
-  'Cleantech', 'SaaS', 'DeepTech', 'Blockchain', 'E-Commerce',
+  'All', 'AI/ML', 'Web Dev', 'Mobile App', 'IoT',
+  'Blockchain', 'HealthTech', 'EdTech', 'FinTech', 'Other',
 ];
 
-const STAGES = ['All', 'Idea', 'Prototype', 'MVP', 'Revenue', 'Launched'];
+const STAGES = ['All', 'Idea', 'Prototype', 'MVP', 'Launched'];
 
 const TEAM_SIZES = ['All', '1–2', '3–5', '6–10', '10+'];
 
@@ -35,70 +35,41 @@ const SORT_OPTIONS = [
 ];
 
 // ─────────────────────────────────────────────
-// MOCK DATA
-// Added `creatorId` so Express Interest routes correctly
-// ─────────────────────────────────────────────
-
-const MOCK_PROJECTS = [
-  {
-    id: 'pr1', creatorId: 'mock_u1', title: 'NeuroSync', tagline: 'AI-powered emotional intelligence for enterprise teams',
-    category: 'AI / ML', stage: 'MVP', teamSize: 4, lookingFor: ['investor', 'mentor'],
-    ask: '$250k', equity: '7%', readiness: 88, mentorVerified: true,
-    views: 3400, likes: 128, createdAt: '2025-04-10',
-    founder: 'Alex Chen', founderCollege: 'IIT Delhi',
-    tags: ['NLP', 'B2B', 'SaaS'], description: 'NeuroSync uses transformer-based models to detect team stress patterns and surface actionable insights for managers — before burnout happens.',
-    mentorSessions: 12, isSuggested: true,
-  },
-  {
-    id: 'pr2', creatorId: 'mock_u2', title: 'EcoGrid', tagline: 'Distributed clean energy management for smart cities',
-    category: 'Cleantech', stage: 'Revenue', teamSize: 8, lookingFor: ['investor'],
-    ask: '$1.2M', equity: '15%', readiness: 98, mentorVerified: true,
-    views: 8900, likes: 342, createdAt: '2025-02-20',
-    founder: 'Elena Rostova', founderCollege: 'BITS Pilani',
-    tags: ['IoT', 'GovTech', 'CleanEnergy'], description: 'EcoGrid deploys micro-grid controllers across municipal infrastructure, enabling cities to reduce energy wastage by up to 34%.',
-    mentorSessions: 21, isSuggested: true,
-  },
-  {
-    id: 'pr3', creatorId: 'mock_u3', title: 'FinFlow', tagline: 'Automated CFO for early-stage startups',
-    category: 'FinTech', stage: 'Revenue', teamSize: 3, lookingFor: ['investor', 'cofounder'],
-    ask: '$150k', equity: '5%', readiness: 94, mentorVerified: true,
-    views: 2100, likes: 89, createdAt: '2025-03-30',
-    founder: 'David Kim', founderCollege: 'NIT Trichy',
-    tags: ['Finance', 'Automation', 'API'], description: 'FinFlow replaces the traditional accountant with a real-time financial co-pilot: runway tracking, tax automation and investor-ready reports — all in one dashboard.',
-    mentorSessions: 9, isSuggested: false,
-  },
-  {
-    id: 'pr4', creatorId: 'mock_u4', title: 'MediAI', tagline: 'Radiology diagnostic assistant using computer vision',
-    category: 'HealthTech', stage: 'Prototype', teamSize: 4, lookingFor: ['investor'],
-    ask: '$400k', equity: '9%', readiness: 65, mentorVerified: false,
-    views: 1200, likes: 54, createdAt: '2025-05-01',
-    founder: 'Priya Sharma', founderCollege: 'AIIMS Delhi',
-    tags: ['CV', 'Healthcare', 'B2B'], description: 'MediAI flags anomalies in chest X-rays and CT scans with 94% accuracy, reducing radiologist workload by 60% in pilot studies at two hospitals.',
-    mentorSessions: 3, isSuggested: false,
-  },
-  {
-    id: 'pr5', creatorId: 'mock_u5', title: 'AeroDynamics', tagline: 'Next-gen aerospace composites for commercial aviation',
-    category: 'DeepTech', stage: 'Prototype', teamSize: 6, lookingFor: ['investor', 'mentor'],
-    ask: '$500k', equity: '10%', readiness: 72, mentorVerified: false,
-    views: 1800, likes: 71, createdAt: '2025-04-22',
-    founder: 'Sarah Jenkins', founderCollege: 'IISc Bangalore',
-    tags: ['Materials', 'Aerospace', 'Hardware'], description: 'AeroDynamics develops carbon-ceramic hybrid composites 40% lighter than standard aircraft panels, with a patent-pending manufacturing process.',
-    mentorSessions: 5, isSuggested: false,
-  },
-  {
-    id: 'pr6', creatorId: 'mock_u6', title: 'LearnOS', tagline: 'Adaptive learning OS for Tier-2 college students',
-    category: 'EdTech', stage: 'MVP', teamSize: 5, lookingFor: ['investor'],
-    ask: '$300k', equity: '8%', readiness: 81, mentorVerified: true,
-    views: 4100, likes: 203, createdAt: '2025-03-05',
-    founder: 'Rohan Mehra', founderCollege: 'VIT Vellore',
-    tags: ['EdTech', 'AI', 'Mobile'], description: 'LearnOS personalises course paths for engineering students using spaced repetition and peer benchmarking — 82% placement improvement in pilot batches.',
-    mentorSessions: 16, isSuggested: true,
-  }
-];
-
-// ─────────────────────────────────────────────
 // HELPERS
 // ─────────────────────────────────────────────
+
+const STAGE_LABELS = { idea: 'Idea', prototype: 'Prototype', mvp: 'MVP', launched: 'Launched' };
+
+// Sectors an investor picks at onboarding, mapped to project categories
+const SECTOR_TO_CATEGORY = {
+  'AI / Machine Learning': 'AI/ML',
+  'FinTech': 'FinTech',
+  'HealthTech & Bio': 'HealthTech',
+  'EdTech': 'EdTech',
+  'Web3 / Blockchain': 'Blockchain',
+  'DeepTech & Hardware': 'IoT',
+};
+
+const toCard = (project, sectorsOfInterest = []) => ({
+  id: project._id,
+  creatorId: project.creator?._id,
+  title: project.title,
+  tagline: project.tagline || '',
+  category: project.category,
+  stage: STAGE_LABELS[project.stage] || project.stage,
+  teamSize: project.teamSize || 1,
+  ask: project.fundingAsk ? project.fundingAsk.toLocaleString('en-IN') : 'Not set',
+  equity: project.equity ? `${project.equity}%` : 'Not set',
+  readiness: project.readinessScore || 0,
+  mentorVerified: Boolean(project.isMentorValidated),
+  views: project.viewCount || 0,
+  likes: project.likes?.length || 0,
+  createdAt: project.createdAt,
+  founder: project.creator?.name || 'Unknown',
+  founderCollege: project.creator?.college || '',
+  tags: project.tags || [],
+  isSuggested: sectorsOfInterest.some(s => SECTOR_TO_CATEGORY[s] === project.category),
+});
 
 const teamSizeMatch = (projectSize, filter) => {
   if (filter === 'All') return true;
@@ -251,7 +222,7 @@ const GridCard = ({ project, index, savedIds, interestIds, onWatchlist, onIntere
           {project.mentorVerified ? (
             <div className="flex items-center gap-2 bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-1.5 w-max">
               <ShieldCheck size={11} className="text-indigo-400" />
-              <span className="text-[9px] sm:text-[10px] font-black text-indigo-400 uppercase tracking-[0.2em]">Mentor Validated · {project.mentorSessions} sessions</span>
+              <span className="text-[9px] sm:text-[10px] font-black text-indigo-400 uppercase tracking-[0.2em]">Mentor Validated</span>
             </div>
           ) : (
             <div className="flex items-center gap-2 bg-white/5 border border-white/10 px-2.5 py-1.5 w-max opacity-60">
@@ -556,6 +527,9 @@ const StatPill = ({ label, value, accent }) => (
 // ─────────────────────────────────────────────
 
 const InvestorDiscover = () => {
+  const { user } = useAuth();
+  const [rawProjects, setRawProjects] = useState([]);
+  const [status, setStatus] = useState('loading');
   const [viewMode, setViewMode]   = useState('grid');
   const [search, setSearch]       = useState('');
   const [sector, setSector]       = useState('All');
@@ -576,9 +550,35 @@ const InvestorDiscover = () => {
   useEffect(() => {
     const load = async () => {
       try {
+        const { data } = await projectAPI.getAll({ lookingFor: 'investor', limit: 100 });
+        setRawProjects(data.projects);
+        setStatus('ready');
+      } catch (e) {
+        console.error('Failed to load projects:', e.message);
+        setStatus('error');
+      }
+    };
+    load();
+  }, []);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const { data } = await connectionAPI.getSent();
+        setInterestIds(new Set(data.filter(c => c.type === 'investor-interest' && c.status !== 'rejected').map(c => c.projectId?._id)));
+      } catch (e) { console.error('Failed to load sent requests:', e.message); }
+    };
+    load();
+  }, []);
+
+  const projects = rawProjects.map(p => toCard(p, user?.sectorsOfInterest));
+
+  useEffect(() => {
+    const load = async () => {
+      try {
         const { data } = await api.get('/watchlist');
         setSavedIds(new Set(data.map(e => e.project?._id || e.project)));
-      } catch (e) { console.warn('Watchlist load skipped in dev mode'); }
+      } catch (e) { console.error('Failed to load the watchlist:', e.message); }
     };
     load();
   }, []);
@@ -599,19 +599,19 @@ const InvestorDiscover = () => {
     if (interestIds.has(project.id)) return;
     setInterestIds(prev => new Set(prev).add(project.id));
     try {
-      // Corrected to use the existing connectionAPI format
       await connectionAPI.send({ 
         to: project.creatorId, 
         type: 'investor-interest', 
         projectId: project.id 
       });
     } catch (e) {
-      console.warn('Interest send skipped in dev mode:', e.message);
+      console.error('Failed to send interest:', e.response?.data?.message || e.message);
+      setInterestIds(prev => { const n = new Set(prev); n.delete(project.id); return n; });
     }
   }, [interestIds]);
 
   const displayed = (() => {
-    let arr = MOCK_PROJECTS;
+    let arr = projects;
     if (sector !== 'All') arr = arr.filter(p => p.category === sector);
     if (search.trim()) {
       const q = search.toLowerCase();
@@ -622,7 +622,6 @@ const InvestorDiscover = () => {
         p.tags.some(t => t.toLowerCase().includes(q))
       );
     }
-    arr = arr.filter(p => p.lookingFor.includes('investor'));
     if (filters.stage !== 'All') arr = arr.filter(p => p.stage === filters.stage);
     arr = arr.filter(p => teamSizeMatch(p.teamSize, filters.teamSize));
     if (filters.mentorOnly) arr = arr.filter(p => p.mentorVerified);
@@ -682,10 +681,9 @@ const InvestorDiscover = () => {
       </div>
 
       <div className="flex gap-4 overflow-x-auto pb-2 flex-wrap">
-        <StatPill label="Total Ventures"    value={MOCK_PROJECTS.length}                                       />
-        <StatPill label="Looking for Investor" value={MOCK_PROJECTS.filter(p => p.lookingFor.includes('investor')).length} accent />
-        <StatPill label="Mentor Validated"  value={MOCK_PROJECTS.filter(p => p.mentorVerified).length}        />
-        <StatPill label="Smart Suggestions" value={MOCK_PROJECTS.filter(p => p.isSuggested).length}           />
+        <StatPill label="Looking for Investor" value={projects.length} accent />
+        <StatPill label="Mentor Validated"  value={projects.filter(p => p.mentorVerified).length}        />
+        <StatPill label="Smart Suggestions" value={projects.filter(p => p.isSuggested).length}           />
         <StatPill label="In Watchlist"      value={savedIds.size}                                              />
       </div>
 
@@ -747,14 +745,14 @@ const InvestorDiscover = () => {
         )}
       </AnimatePresence>
 
-      {!filters.suggestedOnly && sector === 'All' && !search && (
+      {!filters.suggestedOnly && sector === 'All' && !search && projects.some(p => p.isSuggested) && (
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-4">
             <Sparkles size={14} className="text-[#e87315]" />
             <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.25em] text-white/60">Smart Suggestions — Based on your sector preferences</span>
           </div>
           <div className="flex gap-5 overflow-x-auto pb-4">
-            {MOCK_PROJECTS.filter(p => p.isSuggested).map((project, i) => (
+            {projects.filter(p => p.isSuggested).map((project, i) => (
               <div key={project.id} className="min-w-[280px] w-[280px] flex-shrink-0">
                 <div className="bg-[#0c0c0c] border border-[#e87315]/30 hover:border-[#e87315]/60 transition-all duration-300 overflow-hidden group">
                   <div className="p-5">
@@ -810,8 +808,12 @@ const InvestorDiscover = () => {
             <div className="w-16 h-16 bg-[#0c0c0c] border border-white/20 flex items-center justify-center mb-6">
               <Search size={24} className="text-white/40" />
             </div>
-            <p className="text-[11px] sm:text-[12px] font-black uppercase tracking-[0.3em] text-white/60 mb-3">No ventures found</p>
-            <p className="text-[10px] sm:text-[11px] text-white/40 font-medium">Try adjusting your filters or search query</p>
+            <p className="text-[11px] sm:text-[12px] font-black uppercase tracking-[0.3em] text-white/60 mb-3">
+              {status === 'loading' ? 'Loading ventures' : status === 'error' ? 'Could not load ventures' : 'No ventures found'}
+            </p>
+            <p className="text-[10px] sm:text-[11px] text-white/40 font-medium">
+              {status === 'loading' ? 'One moment' : status === 'error' ? 'Refresh the page to try again' : 'Try adjusting your filters or search query'}
+            </p>
             <button
               onClick={() => { setSearch(''); setSector('All'); setFilters({ stage: 'All', teamSize: 'All', mentorOnly: false, suggestedOnly: false }); }}
               className="mt-6 flex items-center gap-2 px-5 py-2.5 border border-white/20 text-[10px] sm:text-[11px] font-black text-white/60 uppercase tracking-widest hover:border-[#e87315]/50 hover:text-[#e87315] transition-all"
