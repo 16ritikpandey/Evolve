@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { motion, useMotionValue, useTransform, animate, useInView } from "framer-motion";
 
 class PerlinNoise {
   constructor() {
@@ -40,46 +39,6 @@ const FLOAT_TAGS = [
   { label: "Mentorship", x: "20%", y: "70%" },
   { label: "Research", x: "68%", y: "78%" },
 ];
-
-const STATS = [
-  { value: "0", label: "Students" },
-  { value: "0", label: "Startups" },
-  { value: "$0", label: "Raised" },
-];
-
-const Counter = ({ value }) => {
-  const ref = useRef(null);
-  // Ensures animation only fires once the numbers are actually in the viewport
-  const isInView = useInView(ref, { once: true, margin: "0px" });
-  
-  const count = useMotionValue(0);
-  const numericValue = parseInt(value.replace(/[^0-9]/g, ""), 10) || 0;
-  
-  const displayValue = useTransform(count, (latest) => {
-    const num = Math.round(latest);
-    if (value.includes("M+")) return `$${num}M+`;
-    if (value.startsWith("$")) return `$${num}`;
-    if (value.endsWith("+")) return `${num}+`;
-    return num;
-  });
-
-  useEffect(() => {
-    if (isInView) {
-      // If the real value is 0, start the animation at 50 and count down to 0 
-      // so it still has a cool visual effect without showing fake data.
-      // Otherwise, start at 0 and count up.
-      count.set(numericValue === 0 ? 50 : 0);
-      
-      const controls = animate(count, numericValue, { 
-        duration: 2, 
-        ease: "easeOut" 
-      });
-      return () => controls.stop();
-    }
-  }, [numericValue, count, isInView]);
-  
-  return <motion.div ref={ref}>{displayValue}</motion.div>;
-};
 
 const Hero = ({ scrollY = 0, menuOpen = false }) => {
   const canvasRef = useRef(null);
@@ -303,33 +262,10 @@ const Hero = ({ scrollY = 0, menuOpen = false }) => {
         <p style={{
           color: 'rgba(255,255,255,0.6)',
           fontSize: 'clamp(0.9rem, 2vw, 1.1rem)',
-          marginBottom: '36px', maxWidth: '480px', padding: '0 8px'
+          maxWidth: '480px', padding: '0 8px'
         }}>
           Build something real from your college work — with mentors, funding, and a community that gets it.
         </p>
-
-        {/* Stats bar */}
-        <div style={{
-          display: "flex", gap: "clamp(24px, 5vw, 48px)",
-          justifyContent: "center", flexWrap: "wrap",
-        }}>
-          {STATS.map((s) => (
-            <div key={s.label} style={{ textAlign: "center" }}>
-              <div style={{
-                fontSize: "clamp(1.8rem, 4vw, 2.8rem)",
-                fontWeight: 800, color: "white", letterSpacing: "-1px",
-              }}>
-                <Counter value={s.value} />
-              </div>
-              <div style={{
-                fontSize: "0.7rem", color: "rgba(255,255,255,0.5)",
-                letterSpacing: "1.5px", marginTop: "2px",
-              }}>
-                {s.label.toUpperCase()}
-              </div>
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );
