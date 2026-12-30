@@ -8,7 +8,6 @@ import {
   Target,
   Clock,
   Quote as QuoteIcon,
-  ArrowUpRight,
   TrendingUp,
 } from "lucide-react";
 
@@ -27,8 +26,6 @@ const SuccessPipeline = () => {
       progress: ["Built MVP", "Onboarded 50 users"],
       quote: "Getting early feedback saved me months of confusion.",
       status: "Improving product and preparing for launch",
-      image:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400",
     },
     {
       id: "02",
@@ -38,12 +35,10 @@ const SuccessPipeline = () => {
       stage: "Idea",
       timeline: "Started 4 days ago",
       problem: "Had no technical partner to build the prototype.",
-      onEvolve: "Used Co-Founder Matching to find a Full-Stack developer.",
+      onEvolve: "Used teammate matching to find a Full-Stack developer.",
       progress: ["Team Formed", "Product Roadmap Defined"],
       quote: "I found someone who shares my vision in less than two days.",
       status: "Designing the initial wireframes",
-      image:
-        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400",
     },
   ];
 
@@ -53,10 +48,10 @@ const SuccessPipeline = () => {
       {/* Editorial Header */}
       <div className="max-w-7xl mx-auto mb-12 md:mb-20 border-l-4 md:border-l-8 border-black pl-4 md:pl-8">
         <h1 className="text-5xl sm:text-6xl md:text-8xl font-black uppercase tracking-tighter leading-none mt-4 md:mt-8">
-          Live <br /> <span className="text-orange-500 italic">Evolution.</span>
+          Example <br /> <span className="text-orange-500 italic">Journeys.</span>
         </h1>
         <p className="mt-3 md:mt-4 text-zinc-500 font-bold uppercase tracking-widest text-xs sm:text-sm">
-          Proof that people are building here — right now.
+          Made-up examples of how a student could use Evolve. Not real users.
         </p>
       </div>
 
@@ -73,14 +68,16 @@ const SuccessPipeline = () => {
             {/* Left Column: Image & Founder Info */}
             <div className="lg:w-1/4 bg-zinc-50 p-6 lg:p-8 border-b-2 lg:border-b-0 lg:border-r-2 border-black flex flex-col justify-between">
               <div className="flex flex-row lg:flex-col items-center lg:items-start gap-4 lg:gap-0">
-                <div className="w-16 h-16 md:w-20 md:h-20 border-2 border-black lg:mb-6 overflow-hidden shrink-0">
-                  <img
-                    src={story.image}
-                    alt={story.founder}
-                    className="grayscale w-full h-full object-cover"
-                  />
+                <div
+                  aria-hidden="true"
+                  className="w-16 h-16 md:w-20 md:h-20 border-2 border-black lg:mb-6 shrink-0 bg-orange-500 flex items-center justify-center text-3xl md:text-4xl font-black"
+                >
+                  {story.founder[0]}
                 </div>
                 <div>
+                  <span className="inline-block border-2 border-black px-2 py-0.5 mb-2 text-[10px] font-black uppercase tracking-widest">
+                    Example
+                  </span>
                   <h3 className="text-xl sm:text-2xl font-black uppercase leading-tight">
                     {story.founder}
                   </h3>
@@ -155,19 +152,13 @@ const SuccessPipeline = () => {
 
               <div className="mt-8 md:mt-12">
                 <div className="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-orange-500 mb-2">
-                  Live Journey
+                  Next step
                 </div>
                 <div className="border-l-4 border-orange-500 pl-3 md:pl-4 py-2 bg-zinc-900">
                   <p className="text-xs md:text-sm font-bold uppercase">
                     {story.status}
                   </p>
                 </div>
-                <button className="w-full mt-4 md:mt-6 flex items-center justify-between border-2 border-white/20 p-3 md:p-4 hover:border-orange-500 group transition-all">
-                  <span className="text-[9px] md:text-[10px] font-black uppercase tracking-widest">
-                    View Project
-                  </span>
-                  <ArrowUpRight className="group-hover:text-orange-500 transition-colors w-4 h-4 md:w-5 md:h-5" />
-                </button>
               </div>
             </div>
           </motion.div>

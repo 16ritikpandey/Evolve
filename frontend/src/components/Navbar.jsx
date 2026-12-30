@@ -6,7 +6,7 @@ import { getLenis } from '../hooks/useLenis';
 const menuItems = [
   { name: 'Events', path: '/events' },
   { name: 'ABOUT', path: '/about' },
-  { name: 'SUCCESS STORIES', path: '/success-stories' }, 
+  { name: 'EXAMPLE JOURNEYS', path: '/success-stories' }, 
   { name: 'CONTACTS', path: '/contact' },
 ];
 

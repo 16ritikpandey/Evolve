@@ -34,7 +34,7 @@ const Footer = () => {
       mobileHidden: true,
       links: [
         { name: "About Us", href: "/about" },
-        { name: "Success Stories", href: "/success-stories" },
+        { name: "Example Journeys", href: "/success-stories" },
         { name: "Events & Hackathons", href: "/events" },
         { name: "Careers", href: "/careers" },
       ],

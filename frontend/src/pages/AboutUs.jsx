@@ -1,6 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
+const ROLES = [
+    { name: 'Students', text: 'Publish a project and find teammates and mentors for it.' },
+    { name: 'Mentors', text: 'Guide student projects that match your expertise.' },
+    { name: 'Investors', text: 'Discover the projects students have made public.' },
+];
+
 const AboutPage = () => {
     return (
         <div className="bg-black text-white font-sans selection:bg-orange-500 selection:text-black overflow-hidden pt-20 md:pt-0">
@@ -47,21 +53,15 @@ const AboutPage = () => {
                 </div>
             </section>
 
-            {/* Stats/Grid Section */}
+            {/* Who it is for */}
             <section className="py-12 md:py-20 px-4 sm:px-6 bg-white text-black">
                 <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 md:gap-12">
-                    <div className="border-l-4 border-orange-500 pl-5 md:pl-6">
-                        <h3 className="text-4xl md:text-5xl font-black">0</h3>
-                        <p className="text-zinc-600 uppercase tracking-tighter mt-1 md:mt-2 font-bold text-sm md:text-base">Student Projects</p>
-                    </div>
-                    <div className="border-l-4 border-orange-500 pl-5 md:pl-6">
-                        <h3 className="text-4xl md:text-5xl font-black">0</h3>
-                        <p className="text-zinc-600 uppercase tracking-tighter mt-1 md:mt-2 font-bold text-sm md:text-base">Mentors & Experts</p>
-                    </div>
-                    <div className="border-l-4 border-orange-500 pl-5 md:pl-6">
-                        <h3 className="text-4xl md:text-5xl font-black">0</h3>
-                        <p className="text-zinc-600 uppercase tracking-tighter mt-1 md:mt-2 font-bold text-sm md:text-base">Investors Onboard</p>
-                    </div>
+                    {ROLES.map(({ name, text }) => (
+                        <div key={name} className="border-l-4 border-orange-500 pl-5 md:pl-6">
+                            <h3 className="text-3xl md:text-4xl font-black">{name}</h3>
+                            <p className="text-zinc-600 mt-1 md:mt-2 font-bold text-sm md:text-base">{text}</p>
+                        </div>
+                    ))}
                 </div>
             </section>
 

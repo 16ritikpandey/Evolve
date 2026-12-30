@@ -1,21 +1,14 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Phone, MapPin, Send, Clock } from 'lucide-react';
+import { Mail, ArrowUpRight } from 'lucide-react';
+
+const GITHUB_LINKS = [
+  { title: 'Report a problem or suggest an idea', text: 'Open an issue on the Evolve repository', href: 'https://github.com/16ritikpandey/Evolve/issues' },
+  { title: 'See the code', text: 'github.com/16ritikpandey/Evolve', href: 'https://github.com/16ritikpandey/Evolve' },
+  { title: 'Meet the developer', text: 'Ritik Pandey on GitHub', href: 'https://github.com/16ritikpandey' },
+];
 
 const ContactPage = () => {
-  const [status, setStatus] = useState('');
-  const [focusedField, setFocusedField] = useState(null);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setStatus('sending');
-    // Simulate API call
-    setTimeout(() => {
-      setStatus('sent');
-      setTimeout(() => setStatus(''), 3000);
-    }, 1500);
-  };
-
   return (
     <div className="min-h-screen bg-white text-black font-sans selection:bg-orange-500 selection:text-white overflow-hidden">
       <div className="flex flex-col lg:flex-row min-h-screen relative">
@@ -77,9 +70,7 @@ const ContactPage = () => {
 
             <div className="space-y-6 pb-12 lg:pb-0">
               {[
-                { icon: Mail, label: 'Email Us', value: 'evolve.support@gmail.com', delay: 0.5 },
-                { icon: Phone, label: 'Call Us', value: '+123456789', delay: 0.6 },
-                { icon: MapPin, label: 'Studio', value: 'DholakPur', delay: 0.7 }
+                { icon: Mail, label: 'Email Us', value: 'evolve.support@gmail.com', delay: 0.5 }
               ].map((item, index) => (
                 <ContactInfoItem key={index} {...item} />
               ))}
@@ -87,7 +78,7 @@ const ContactPage = () => {
           </div>
         </motion.section>
 
-        {/* Right Side: Contact Form */}
+        {/* Right Side: GitHub links */}
         <motion.section
           initial={{ x: 100, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
@@ -95,9 +86,7 @@ const ContactPage = () => {
           // Responsive layout overlapping: Vertical overlap on mobile (-mt-10), Horizontal overlap on desktop (-ml-[10%])
           className="w-full lg:w-[55%] p-6 sm:p-10 md:p-16 flex items-center justify-center relative rounded-t-[2.5rem] lg:rounded-t-none lg:rounded-l-[3rem] bg-amber-50 -mt-10 lg:mt-0 lg:-ml-[10%] z-30 shadow-2xl"
         >
-          <form onSubmit={handleSubmit} className="w-full max-w-2xl space-y-8 md:space-y-10 relative z-20">
-
-            {/* Form Header */}
+          <div className="w-full max-w-2xl relative z-20">
             <motion.div
               initial={{ y: 30, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
@@ -105,108 +94,15 @@ const ContactPage = () => {
               className="mb-8 md:mb-12 pt-4 lg:pt-0"
             >
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-black mb-2 tracking-tight">Start a Conversation</h2>
-              <p className="text-zinc-500 text-base sm:text-lg">Fill out the form below and we'll get back to you within 24 hours.</p>
+              <p className="text-zinc-500 text-base sm:text-lg">Evolve is built in the open, so GitHub is the best place to reach us.</p>
             </motion.div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-              <FormField
-                label="Full Name"
-                type="text"
-                placeholder="Ishan"
-                delay={0.4}
-                focused={focusedField === 'name'}
-                onFocus={() => setFocusedField('name')}
-                onBlur={() => setFocusedField(null)}
-              />
-              <FormField
-                label="Email Address"
-                type="email"
-                placeholder="Ishan8@example.com"
-                delay={0.5}
-                focused={focusedField === 'email'}
-                onFocus={() => setFocusedField('email')}
-                onBlur={() => setFocusedField(null)}
-              />
+            <div className="space-y-4 md:space-y-6">
+              {GITHUB_LINKS.map((link, index) => (
+                <ContactLink key={link.href} {...link} delay={0.4 + index * 0.1} />
+              ))}
             </div>
-
-            <motion.div
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.8 }}
-              className="relative"
-            >
-              <div className={`border-b-2 transition-all duration-300 py-3 ${focusedField === 'message' ? 'border-orange-500' : 'border-zinc-800'}`}>
-                <label className="text-[10px] sm:text-[11px] uppercase font-bold tracking-[0.15em] text-zinc-400 block mb-2">
-                  Your Message
-                </label>
-                <textarea
-                  rows="4"
-                  placeholder="Tell us about your project, goals, and timeline..."
-                  className="w-full bg-transparent border-none focus:ring-0 text-black placeholder-zinc-400 font-medium resize-none px-0 py-2 sm:p-4 outline-none"
-                  onFocus={() => setFocusedField('message')}
-                  onBlur={() => setFocusedField(null)}
-                  required
-                />
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.9 }}
-            >
-              <motion.button
-                type="submit"
-                disabled={status === 'sending'}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="group relative flex items-center justify-center space-x-4 bg-black text-white px-8 py-5 w-full md:w-auto overflow-hidden transition-all duration-500 hover:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)]"
-              >
-                {/* Animated background */}
-                <motion.div
-                  className="absolute inset-0 bg-orange-500"
-                  initial={{ x: '-100%' }}
-                  whileHover={{ x: 0 }}
-                  transition={{ duration: 0.4 }}
-                />
-
-                <span className="relative z-10 font-bold uppercase tracking-[0.15em] text-xs sm:text-sm">
-                  {status === 'sending' ? 'Sending...' : status === 'sent' ? 'Message Sent!' : 'Send Message'}
-                </span>
-
-                {status !== 'sent' && (
-                  <Send
-                    size={18}
-                    className="relative z-10 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300"
-                  />
-                )}
-
-                {status === 'sent' && (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="relative z-10"
-                  >
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                    </svg>
-                  </motion.div>
-                )}
-              </motion.button>
-
-              {/* Trust badges */}
-              <div className="flex flex-wrap items-center gap-4 sm:gap-6 mt-6 md:mt-8 text-[10px] sm:text-xs text-zinc-500">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-green-500" />
-                  <span className="uppercase tracking-wider font-medium">Secure SSL</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Clock size={14} />
-                  <span className="uppercase tracking-wider font-medium">24h Response</span>
-                </div>
-              </div>
-            </motion.div>
-          </form>
+          </div>
         </motion.section>
 
       </div>
@@ -245,39 +141,23 @@ const ContactInfoItem = ({ icon: Icon, label, value, delay }) => {
   );
 };
 
-// Reusable Form Field Component
-const FormField = ({ label, type, placeholder, delay, focused, onFocus, onBlur }) => {
-  return (
-    <motion.div
-      initial={{ y: 20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, delay }}
-      className="relative group"
-    >
-      <div className={`border-b-2 transition-all duration-300 py-2 sm:py-3 ${focused ? 'border-orange-500' : 'border-zinc-300'}`}>
-        <label className="text-[10px] sm:text-[11px] uppercase font-bold tracking-[0.15em] text-zinc-400 block mb-1.5 sm:mb-2">
-          {label}
-        </label>
-        <input
-          type={type}
-          placeholder={placeholder}
-          className="w-full bg-transparent border-none outline-none focus:ring-0 px-0 py-1 text-black placeholder-zinc-400 font-semibold text-sm sm:text-base"
-          onFocus={onFocus}
-          onBlur={onBlur}
-          required
-        />
-      </div>
-
-      {/* Animated underline accent */}
-      <motion.div
-        className="h-0.5 bg-orange-500"
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: focused ? 1 : 0 }}
-        transition={{ duration: 0.3 }}
-        style={{ transformOrigin: 'left' }}
-      />
-    </motion.div>
-  );
-};
+// Reusable External Link Component
+const ContactLink = ({ title, text, href, delay }) => (
+  <motion.a
+    href={href}
+    target="_blank"
+    rel="noreferrer"
+    initial={{ y: 20, opacity: 0 }}
+    animate={{ y: 0, opacity: 1 }}
+    transition={{ duration: 0.6, delay }}
+    className="group flex items-center justify-between gap-4 border-2 border-black bg-white p-5 md:p-6 hover:bg-black hover:text-white transition-colors duration-300"
+  >
+    <span>
+      <span className="block text-lg md:text-xl font-black">{title}</span>
+      <span className="block text-sm md:text-base text-zinc-500 group-hover:text-zinc-300">{text}</span>
+    </span>
+    <ArrowUpRight size={24} className="shrink-0 text-orange-500" />
+  </motion.a>
+);
 
 export default ContactPage;
