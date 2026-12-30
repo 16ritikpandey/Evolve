@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import { X, MapPin, CalendarDays, Zap, ArrowRight, ChevronLeft, CalendarOff, ArrowLeft } from 'lucide-react';

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { notificationAPI, connectionAPI, messageAPI } from '../services/api';
+import { notificationAPI, connectionAPI } from '../services/api';
 
 import {
   Menu, X, Bell, User, Search, MessageCircle,

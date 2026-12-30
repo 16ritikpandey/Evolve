@@ -21,7 +21,7 @@ import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import useLenis from "../hooks/useLenis";
 import { useAuth } from "../context/AuthContext";
 import { connectionAPI, messageAPI, notificationAPI } from "../services/api";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 
 // ── Helper: map pulse notification type → label + icon ──
 const getPulseNotifMeta = (type) => {

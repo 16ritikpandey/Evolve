@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
-import { motion, useScroll, useTransform, useSpring, easeOut } from 'framer-motion';
+import { motion, easeOut } from 'framer-motion';
 import { AnimatePresence } from 'framer-motion';
 
 const UseCases = ({ scrollY }) => {

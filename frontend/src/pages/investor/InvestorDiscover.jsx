@@ -1,11 +1,9 @@
 import React, {
   useState,
-  useMemo,
   useEffect,
   useCallback,
   useRef
 } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   Search, SlidersHorizontal, Bookmark, BookmarkCheck, Zap,
   ShieldCheck, AlertCircle, Users, TrendingUp, Eye, Heart,

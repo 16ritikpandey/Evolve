@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Search, Heart, Eye, Users, ArrowUpRight, X, SlidersHorizontal, Lock, Eye as EyeIcon, Globe } from 'lucide-react';
 import { projectAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';

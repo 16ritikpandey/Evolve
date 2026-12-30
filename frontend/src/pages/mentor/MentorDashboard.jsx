@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import { Users, GraduationCap, Clock } from "lucide-react";
 import MentorStats from "../../components/mentor/MentorStats";
 import ActiveProjects from "../../components/mentor/ActiveProjects";

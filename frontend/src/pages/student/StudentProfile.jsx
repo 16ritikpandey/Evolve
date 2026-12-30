@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { userAPI, connectionAPI, projectAPI } from '../../services/api';
+import { userAPI, connectionAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { MapPin, ArrowLeft, ExternalLink, Heart, Eye, UserPlus, Settings, MessageSquare } from 'lucide-react';
 import { motion } from 'framer-motion';
