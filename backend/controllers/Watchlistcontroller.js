@@ -1,5 +1,6 @@
 const Watchlist = require('../models/Watchlist');
 const Project = require('../models/Project');
+const { visibleProjects } = require('../utils/projectVisibility');
 
 /**
  * @desc    Add project to investor's watchlist
@@ -87,6 +88,7 @@ exports.getWatchlist = async (req, res, next) => {
     const watchlist = await Watchlist.find({ investor: investorId })
       .populate({
         path: 'project',
+        match: await visibleProjects(investorId),
         select: 'title description category stage tags creator teamMembers likes views createdAt',
         populate: {
           path: 'creator',
@@ -96,7 +98,7 @@ exports.getWatchlist = async (req, res, next) => {
       .sort({ createdAt: -1 })
       .lean();
 
-    // Filter out any entries where the project was deleted
+    // Filter out any entries where the project was deleted or made private
     const valid = watchlist.filter(entry => entry.project !== null);
 
     res.json(valid);

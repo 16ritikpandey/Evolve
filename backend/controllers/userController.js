@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const { visibleProjects } = require('../utils/projectVisibility');
 
 /**
  * @desc    Get user by ID
@@ -173,7 +174,9 @@ exports.getUserProjects = async (req, res, next) => {
   try {
     const Project = require('../models/Project');
     
-    const projects = await Project.find({ creator: req.params.id })
+    const projects = await Project.find({
+      $and: [{ creator: req.params.id }, await visibleProjects(req.user?.userId)],
+    })
       .populate('creator', 'name role')
       .sort({ createdAt: -1 })
       .lean(); 

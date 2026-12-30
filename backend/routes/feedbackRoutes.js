@@ -1,14 +1,16 @@
 const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
+const optionalAuth = require('../middleware/optionalAuth');
+const projectAccess = require('../middleware/projectAccess');
 const feedbackController = require('../controllers/feedbackController');
 
 // ---------------------------------------------
 // GET /api/feedback/project/:projectId
 // Returns all feedback for a specific project
-// Public - anyone can read feedback on a project
+// Anyone who can see the project can read its feedback
 // ---------------------------------------------
-router.get('/project/:projectId', feedbackController.getProjectFeedback);
+router.get('/project/:projectId', optionalAuth, projectAccess, feedbackController.getProjectFeedback);
 
 // ---------------------------------------------
 // POST /api/feedback/project/:projectId
@@ -16,7 +18,7 @@ router.get('/project/:projectId', feedbackController.getProjectFeedback);
 // Auth required - mentors and investors primarily,
 // but any authenticated user can leave feedback
 // ---------------------------------------------
-router.post('/project/:projectId', auth, feedbackController.addFeedback);
+router.post('/project/:projectId', auth, projectAccess, feedbackController.addFeedback);
 
 // ---------------------------------------------
 // PUT /api/feedback/:feedbackId

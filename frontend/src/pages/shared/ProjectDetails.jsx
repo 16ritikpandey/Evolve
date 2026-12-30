@@ -587,7 +587,12 @@ const ProjectDetail = () => {
         setComments(commentsRes.data);
         setCommentsLoading(false);
       } catch (err) {
-        setError("Failed to load project.");
+        const visibility = err.response?.data?.visibility;
+        if (err.response?.status === 403 && visibility) {
+          setProject({ visibility });
+        } else {
+          setError("Failed to load project.");
+        }
       } finally {
         setLoading(false);
         setCommentsLoading(false);
@@ -622,12 +627,13 @@ const ProjectDetail = () => {
       project.creator?.toString() === user._id?.toString());
 
   const isMentor = user?.role?.toLowerCase() === "mentor";
+  const isInvestor = user?.role?.toLowerCase() === "investor";
 
   let canView = true;
   if (!isOwnProject && project) {
     if (project.visibility === "private") {
       canView = false;
-    } else if (project.visibility === "mentor_investor" && !isMentor) {
+    } else if (project.visibility === "mentor_investor" && !isMentor && !isInvestor) {
       canView = false;
     }
   }

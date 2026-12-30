@@ -2,6 +2,7 @@ const Project = require('../models/Project');
 const User = require('../models/User');
 const Notification = require('../models/Notification');
 const mongoose = require('mongoose');
+const { visibleProjects } = require('../utils/projectVisibility');
 const { io } = require('../server');
 
 /**
@@ -57,29 +58,11 @@ exports.getAllProjects = async (req, res, next) => {
     const skip = (page - 1) * limit;
 
     const userId = req.user?.userId || null;
-    let userRole = req.user?.role || null;
     let userCollege = null;
 
     if (userId) {
-      const userObj = await User.findById(userId).lean();
-      if (userObj) {
-        userRole = userObj.role;
-        userCollege = userObj.college;
-      }
-    }
-
-    let visibilityFilter;
-    if (!userId) {
-      visibilityFilter = { visibility: 'public' };
-    } else if (userRole === 'mentor' || userRole === 'investor') {
-      visibilityFilter = { visibility: { $in: ['public', 'mentor_investor'] } };
-    } else {
-      visibilityFilter = {
-        $or: [
-          { visibility: 'public' },
-          { creator: userId }
-        ]
-      };
+      const userObj = await User.findById(userId).select('college').lean();
+      userCollege = userObj?.college;
     }
 
     const { category, stage, lookingFor, search, tab } = req.query;
@@ -98,7 +81,8 @@ exports.getAllProjects = async (req, res, next) => {
       ];
     }
 
-    const matchQuery = { ...visibilityFilter, ...parametersFilter };
+    // $and keeps a search ($or) from overwriting the visibility rule (also $or)
+    const matchQuery = { $and: [await visibleProjects(userId), parametersFilter] };
 
     if (tab === 'college' && userCollege) {
       const campusUsers = await User.find({ college: userCollege }).select('_id').lean();
@@ -193,7 +177,7 @@ exports.searchProjects = async (req, res, next) => {
       ];
     }
 
-    const projects = await Project.find(query)
+    const projects = await Project.find({ $and: [await visibleProjects(req.user?.userId), query] })
       .populate('creator', 'name role college profileImage')
       .sort({ createdAt: -1 })
       .limit(100)
@@ -214,6 +198,7 @@ exports.getVenturePipeline = async (req, res, next) => {
   try {
     const projects = await Project.find({
       $and: [
+        await visibleProjects(req.user.userId),
         { lookingFor: { $in: ['investor'] } },
         {
           $or: [

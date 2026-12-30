@@ -18,6 +18,7 @@ const http = require("http");
 const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
 const Message = require("./models/Message");
+const { canViewProject } = require("./utils/projectVisibility");
 const path = require("path");
 const watchlistRoutes = require('./routes/Watchlistroutes');
 
@@ -208,8 +209,14 @@ io.on("connection", (socket) => {
   });
 
   // --- Existing Project Logic ---
-  socket.on("join_project", (projectId) => {
-    socket.join(`project:${projectId}`);
+  socket.on("join_project", async (projectId) => {
+    try {
+      if (await canViewProject(projectId, socket.userId)) {
+        socket.join(`project:${projectId}`);
+      }
+    } catch (err) {
+      console.error("Join project error:", err.message);
+    }
   });
 
   socket.on("leave_project", (projectId) => {

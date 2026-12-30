@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
 const investorOnly = require('../middleware/investorOnly');
+const projectAccess = require('../middleware/projectAccess');
 const {
   addToWatchlist,
   removeFromWatchlist,
@@ -20,7 +21,7 @@ router.get('/', getWatchlist);
 router.get('/check/:projectId', checkWatchlist);
 
 // POST   /api/watchlist/:projectId  — add to watchlist
-router.post('/:projectId', addToWatchlist);
+router.post('/:projectId', projectAccess, addToWatchlist);
 
 // PATCH  /api/watchlist/:projectId/notes — update private notes
 router.patch('/:projectId/notes', updateNotes);
