@@ -3,6 +3,10 @@ const router = express.Router();
 const { getEmbedding, cosineSimilarity, generateMatchReasons } = require("../services/gemini");
 const Project = require("../models/Project");
 const User = require("../models/User");
+const auth = require("../middleware/auth");
+
+// Every call here costs Gemini quota, so a login is required
+router.use(auth);
 
 // Text builders 
 const buildProjectText = (p) =>
@@ -76,7 +80,7 @@ router.post("/suggest-teammates/:projectId", async (req, res) => {
     const rawCandidates = await User.find({
       role: "student",
       _id: { $nin: existingIds },
-    }).select("+embedding");
+    }).select("+embedding -password -email");
 
     if (rawCandidates.length === 0) {
       return res.json({ success: true, suggestions: [] });
@@ -146,7 +150,7 @@ router.post("/suggest-mentors/:projectId", async (req, res) => {
     const projEmbedding = await getEmbedding(projText);
 
     // Fetch all mentors
-    const rawCandidates = await User.find({ role: "mentor" }).select("+embedding");
+    const rawCandidates = await User.find({ role: "mentor" }).select("+embedding -password -email");
 
     if (rawCandidates.length === 0) {
       return res.json({ success: true, suggestions: [] });

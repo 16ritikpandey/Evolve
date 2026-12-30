@@ -7,7 +7,7 @@ const User = require('../models/User');
  */
 exports.getUserById = async (req, res, next) => {
   try {
-    const user = await User.findById(req.params.id).select('-password').lean(); 
+    const user = await User.findById(req.params.id).select('-password -email').lean(); 
     
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
@@ -96,7 +96,7 @@ exports.searchUsers = async (req, res, next) => {
     }
     
     const users = await User.find(query)
-      .select('-password')
+      .select('-password -email')
       .limit(50)
       .sort({ createdAt: -1 })
       .lean(); 
@@ -124,7 +124,7 @@ exports.getMentors = async (req, res, next) => {
     }
     
     const mentors = await User.find(query)
-      .select('-password')
+      .select('-password -email')
       .sort({ createdAt: -1 })
       .lean(); 
     
@@ -146,15 +146,15 @@ exports.getInvestors = async (req, res, next) => {
     let query = { role: 'investor' };
     
     // Filter by sector if provided
-    if (skill) {
+    if (sector) {
       query.$or = [
-        { skills: { $in: [skill] } },
-        { sectorsOfInterest: { $in: [skill] } }
+        { skills: { $in: [sector] } },
+        { sectorsOfInterest: { $in: [sector] } }
       ];
     }
     
     const investors = await User.find(query)
-      .select('-password')
+      .select('-password -email')
       .sort({ createdAt: -1 })
       .lean(); 
     
