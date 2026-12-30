@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Mail, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 const GITHUB_LINKS = [
   { title: 'Report a problem or suggest an idea', text: 'Open an issue on the Evolve repository', href: 'https://github.com/16ritikpandey/Evolve/issues' },
@@ -67,14 +67,6 @@ const ContactPage = () => {
             >
               Need Help? We are happy to help you! Reach out and let's build something great.
             </motion.p>
-
-            <div className="space-y-6 pb-12 lg:pb-0">
-              {[
-                { icon: Mail, label: 'Email Us', value: 'evolve.support@gmail.com', delay: 0.5 }
-              ].map((item, index) => (
-                <ContactInfoItem key={index} {...item} />
-              ))}
-            </div>
           </div>
         </motion.section>
 
@@ -107,37 +99,6 @@ const ContactPage = () => {
 
       </div>
     </div>
-  );
-};
-
-// Reusable Contact Info Component
-const ContactInfoItem = ({ icon: Icon, label, value, delay }) => {
-  return (
-    <motion.div
-      className="flex items-center space-x-4 group cursor-pointer"
-      initial={{ x: -20, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      transition={{ duration: 0.6, delay }}
-      whileHover={{ x: 8 }}
-    >
-      <motion.div
-        className="p-3 bg-zinc-900 relative overflow-hidden shrink-0"
-        whileHover={{ scale: 1.05 }}
-        transition={{ duration: 0.3 }}
-      >
-        <motion.div
-          className="absolute inset-0 bg-orange-500"
-          initial={{ y: '100%' }}
-          whileHover={{ y: 0 }}
-          transition={{ duration: 0.3 }}
-        />
-        <Icon size={18} className="text-white relative z-10 sm:w-5 sm:h-5" />
-      </motion.div>
-      <div className="pt-0.5">
-        <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.15em] text-zinc-500 font-bold mb-0.5">{label}</p>
-        <p className="text-base sm:text-lg md:text-xl font-bold group-hover:text-orange-500 transition-colors duration-300 break-all sm:break-normal">{value}</p>
-      </div>
-    </motion.div>
   );
 };
 
