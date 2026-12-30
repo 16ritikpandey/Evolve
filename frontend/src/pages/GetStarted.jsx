@@ -4,6 +4,7 @@ import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
+import { API_URL, SOCIAL_LOGINS } from '../config';
 
 const GetStarted = () => {
     const { login, setUser } = useAuth();
@@ -209,14 +210,7 @@ const GetStarted = () => {
     };
 
     const handleSocialAuth = (provider) => {
-        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-        const base = isLocalhost ? 'http://localhost:5000' : 'https://evolve-website.onrender.com';
-        
-        const authUrls = {
-            Google: `${base}/api/auth/google`,
-            GitHub: `${base}/api/auth/github`
-        };
-        window.location.href = authUrls[provider];
+        window.location.href = `${API_URL}/api/auth/${provider}`;
     };
 
     const toggleMode = () => {
@@ -501,6 +495,8 @@ const GetStarted = () => {
                                     </button>
                                 </form>
 
+                                {SOCIAL_LOGINS.length > 0 && (
+                                <>
                                 {/* Divider */}
                                 <div className="relative my-5 sm:my-6">
                                     <div className="relative flex justify-center text-xs sm:text-sm">
@@ -509,10 +505,11 @@ const GetStarted = () => {
                                 </div>
 
                                 {/* Social Login */}
-                                <div className="grid grid-cols-2 gap-3">
+                                <div className="grid grid-flow-col auto-cols-fr gap-3">
+                                    {SOCIAL_LOGINS.includes('google') && (
                                     <button
                                         type="button"
-                                        onClick={() => handleSocialAuth('Google')}
+                                        onClick={() => handleSocialAuth('google')}
                                         className="flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-white/10 backdrop-blur-xl border border-white/20 text-white text-xs sm:text-sm font-medium hover:bg-white/20 hover:border-white/30 focus:outline-none focus:ring-2 focus:ring-orange-500/50 transition-all duration-300"
                                     >
                                         <svg className="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24">
@@ -523,10 +520,12 @@ const GetStarted = () => {
                                         </svg>
                                         Google
                                     </button>
+                                    )}
 
+                                    {SOCIAL_LOGINS.includes('github') && (
                                     <button
                                         type="button"
-                                        onClick={() => handleSocialAuth('GitHub')}
+                                        onClick={() => handleSocialAuth('github')}
                                         className="flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-white/10 backdrop-blur-xl border border-white/20 text-white text-xs sm:text-sm font-medium hover:bg-white/20 hover:border-white/30 focus:outline-none focus:ring-2 focus:ring-orange-500/50 transition-all duration-300"
                                     >
                                         <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -534,7 +533,10 @@ const GetStarted = () => {
                                         </svg>
                                         GitHub
                                     </button>
+                                    )}
                                 </div>
+                                </>
+                                )}
 
                                 {/* Toggle Mode */}
                                 <div className="text-center mt-5 sm:mt-6">

@@ -1,14 +1,9 @@
 import axios from 'axios';
-
-// Dynamically choose the backend URL based on where the frontend is running
-const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-const API_BASE_URL = isLocalhost 
-    ? 'http://localhost:5000/api' 
-    : 'https://evolve-website.onrender.com/api';
+import { API_URL } from '../config';
 
 // Create axios instance with default config
 const api = axios.create({
-    baseURL: API_BASE_URL,
+    baseURL: `${API_URL}/api`,
     headers: {
         'Content-Type': 'application/json',
     },

@@ -1,4 +1,5 @@
 import { io } from 'socket.io-client';
+import { API_URL } from '../config';
 
 let socket;
 
@@ -8,10 +9,7 @@ export const initSocket = (token) => {
         socket.disconnect();
     }
 
-    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    const SOCKET_URL = isLocalhost ? 'http://localhost:5000' : 'https://evolve-website.onrender.com';
-
-    socket = io(SOCKET_URL, {
+    socket = io(API_URL, {
         auth: { token },
         transports: ['websocket'], // Force websocket for reliability
         reconnection: true,        // Enable auto-reconnect

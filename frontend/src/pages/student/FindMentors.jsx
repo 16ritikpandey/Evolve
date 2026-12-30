@@ -6,6 +6,7 @@ import {
   ChevronRight, X, CheckCircle2, Zap, Star, Sparkles
 } from 'lucide-react';
 import axios from 'axios';
+import { API_URL } from '../../config';
 import { userAPI, connectionAPI, projectAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 
@@ -216,11 +217,9 @@ const FindMentors = () => {
     setIsAILoading(true);
     setAiError(null);
     try {
-      const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      const baseURL = isLocalhost ? 'http://localhost:5000' : 'https://evolve-website.onrender.com';
       const token = localStorage.getItem('token');
 
-      const res = await axios.post(`${baseURL}/api/ai/suggest-mentors/${selectedProjectId}`, {}, {
+      const res = await axios.post(`${API_URL}/api/ai/suggest-mentors/${selectedProjectId}`, {}, {
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}` 

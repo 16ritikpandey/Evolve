@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import axios from "axios";
+import { API_URL } from '../../config';
 import {
   projectAPI,
   connectionAPI,
@@ -776,16 +777,10 @@ const ProjectDetail = () => {
     setLoadingAITeammates(true);
     setShowAITeammates(true);
     try {
-      const isLocalhost =
-        window.location.hostname === "localhost" ||
-        window.location.hostname === "127.0.0.1";
-      const baseURL = isLocalhost
-        ? "http://localhost:5000"
-        : "https://evolve-website.onrender.com";
       const token = localStorage.getItem("token");
 
       const res = await axios.post(
-        `${baseURL}/api/ai/suggest-teammates/${id}`,
+        `${API_URL}/api/ai/suggest-teammates/${id}`,
         {},
         {
           headers: {

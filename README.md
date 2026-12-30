@@ -70,6 +70,15 @@ GEMINI_API_KEY=
 ML_SERVICE_URL=
 ```
 
+Google and GitHub login are optional: without their client IDs the server starts with email login only.
+
+`frontend/.env` (see `frontend/.env.example`) sets `VITE_API_URL` and, when social login is set up, `VITE_SOCIAL_LOGINS=google,github`.
+
+## Deploy
+
+- **Backend:** Render, from `render.yaml`. It asks for `MONGO_URI`, `FRONTEND_URL` and `GEMINI_API_KEY`.
+- **Frontend:** Vercel, with `frontend` as the root directory and `VITE_API_URL` set to the Render URL.
+
 ## Tests
 
 ```bash

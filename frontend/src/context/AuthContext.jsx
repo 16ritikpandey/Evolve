@@ -9,13 +9,6 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const isLocalhost =
-    window.location.hostname === "localhost" ||
-    window.location.hostname === "127.0.0.1";
-  const API_URL = isLocalhost
-    ? "http://localhost:5000"
-    : "https://evolve-website.onrender.com";
-
   const setupSocket = (token) => {
     const socket = initSocket(token);
     // Dispatch all socket events as window CustomEvents
