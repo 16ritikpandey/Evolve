@@ -94,3 +94,14 @@ test("only the owner can change visibility", async () => {
   assert.equal((await as("owner", "patch", path).send({ visibility: "public" })).status, 200);
   assert.equal((await as("guest", "get", `/projects/${projects.private._id}`)).status, 200);
 });
+
+test("an owner cannot mark their own project as mentor validated", async () => {
+  const id = projects.private._id;
+  const res = await as("owner", "put", `/projects/${id}`).send({ title: "New title", isMentorValidated: true, readinessScore: 100 });
+
+  assert.equal(res.status, 200);
+  const saved = await Project.findById(id).lean();
+  assert.equal(saved.title, "New title");
+  assert.equal(saved.isMentorValidated, false);
+  assert.equal(saved.readinessScore, 0);
+});

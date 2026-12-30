@@ -269,8 +269,8 @@ exports.updateProject = async (req, res, next) => {
     const allowedUpdates = [
       'title', 'tagline', 'description', 'category', 'stage',
       'teamSize', 'lookingFor', 'tags', 'demoUrl', 'githubUrl', 'images',
-      'fundingAsk', 'equity', 'pitchDeckUrl', 'tractionMetrics', 
-      'readinessScore', 'isMentorValidated', 'visibility'
+      'fundingAsk', 'equity', 'pitchDeckUrl', 'tractionMetrics',
+      'visibility'
     ];
 
     Object.keys(req.body).forEach(key => {
