@@ -69,3 +69,12 @@ GITHUB_CLIENT_SECRET=
 GEMINI_API_KEY=
 ML_SERVICE_URL=
 ```
+
+## Tests
+
+```bash
+cd backend && npm test
+cd frontend && npm run lint
+```
+
+Backend tests run the real Express app against a temporary in-memory MongoDB, so they need no `.env`. GitHub Actions runs the tests, lint and frontend build on every push.
