@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { connectionAPI } from '../../services/api';
+import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import {
   Briefcase,
@@ -25,6 +25,16 @@ import {
   CheckCheck,
   Clock,
   Heart,
+  Calendar,
+  Activity,
+  ArrowUpRight,
+  BarChart2,
+  ChevronUp,
+  Loader2,
+  Save,
+  StickyNote,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 
 // ─────────────────────────────────────────────
