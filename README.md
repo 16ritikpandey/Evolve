@@ -53,7 +53,7 @@ npm install
 npm run dev
 ```
 
-The API runs on port 5000 and the frontend on port 5173.
+The API runs on port 5000 and the frontend on port 5174.
 
 Create `backend/.env`:
 
@@ -61,7 +61,7 @@ Create `backend/.env`:
 PORT=5000
 MONGO_URI=
 JWT_SECRET=
-FRONTEND_URL=http://localhost:5173
+FRONTEND_URL=http://localhost:5174
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GITHUB_CLIENT_ID=
