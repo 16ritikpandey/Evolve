@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import axios from 'axios';
 import { API_URL } from '../../config';
+import SkillMatchNote from '../../components/shared/SkillMatchNote';
 import { userAPI, connectionAPI, projectAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 
@@ -28,7 +29,7 @@ const StatusBadge = ({ status }) => {
 };
 
 // ── Mentor Card (Updated to support AI Match Info) ────────────────────────────
-const MentorCard = ({ mentor, isAccepted, isPending, matchScore, aiReason, rank }) => {
+const MentorCard = ({ mentor, isAccepted, isPending, matchScore, aiReason, isSkillMatch, rank }) => {
   const [connecting, setConnecting] = useState(false);
   const [localPending, setLocalPending] = useState(isPending);
   const navigate = useNavigate();
@@ -101,7 +102,7 @@ const MentorCard = ({ mentor, isAccepted, isPending, matchScore, aiReason, rank 
         {aiReason && (
           <div className="relative bg-[#080808] border-l-2 border-[#e87315]/40 px-3.5 py-3">
             <p className="text-[9px] font-black text-[#e87315]/70 uppercase tracking-[0.3em] mb-1.5 flex items-center gap-1.5">
-              <Sparkles size={10} /> AI Reason
+              {isSkillMatch ? 'Shared skills' : <><Sparkles size={10} /> AI Reason</>}
             </p>
             <p className="text-[11px] sm:text-[12px] text-white/65 font-medium leading-relaxed italic">"{aiReason}"</p>
           </div>
@@ -151,6 +152,7 @@ const FindMentors = () => {
   const [isAILoading, setIsAILoading] = useState(false);
   const [aiSuggestions, setAiSuggestions] = useState([]);
   const [aiError, setAiError] = useState(null);
+  const [isSkillMatch, setIsSkillMatch] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -227,6 +229,7 @@ const FindMentors = () => {
         withCredentials: true
       });
       setAiSuggestions(res.data.suggestions || []);
+      setIsSkillMatch(res.data.matchedBy === 'skills');
     } catch (err) {
       console.error('AI mentor suggestion failed:', err);
       setAiError('AI engine failed to rank mentors. Please try again.');
@@ -240,6 +243,7 @@ const FindMentors = () => {
     setAiSuggestions([]);
     setSelectedProjectId('');
     setAiError(null);
+    setIsSkillMatch(false);
   };
 
   if (loading) return <div className="w-full min-h-screen flex items-center justify-center"><div className="w-16 h-16 border-4 border-[#e87315]/30 border-t-[#e87315] rounded-full animate-spin" /></div>;
@@ -382,7 +386,7 @@ const FindMentors = () => {
           <div className="w-[2px] h-4 bg-[#e87315]" />
           <p className="text-[10px] font-black text-white/40 uppercase tracking-[0.4em]">
             {aiMode 
-              ? `AI Ranked Matches · Top ${aiSuggestions.length} Found` 
+              ? `${isSkillMatch ? 'Skill' : 'AI Ranked'} Matches · Top ${aiSuggestions.length} Found` 
               : `All Mentors · ${filteredMentors.length} Found`}
           </p>
         </div>
@@ -391,10 +395,12 @@ const FindMentors = () => {
             onClick={cancelAIMode}
             className="flex items-center gap-2 px-4 py-2 border border-white/10 hover:border-red-500/30 hover:bg-red-500/[0.08] text-white/40 hover:text-red-400 transition-all text-[11px] font-black uppercase tracking-widest"
           >
-            <X size={14} /> Clear AI Match
+            <X size={14} /> Clear Match
           </button>
         )}
       </div>
+
+      {aiMode && !isAILoading && !aiError && isSkillMatch && <SkillMatchNote />}
 
       {/* Main Grid Content */}
       {aiMode ? (
@@ -429,13 +435,14 @@ const FindMentors = () => {
                 isPending={connectedMentors.has(suggestion.user?._id?.toString())} 
                 matchScore={suggestion.matchScore}
                 aiReason={suggestion.reason}
+                isSkillMatch={isSkillMatch}
                 rank={index}
               />
             ))}
           </div>
         ) : (
           <div className="text-center py-24 border border-dashed border-white/10 bg-white/[0.01]">
-            <p className="text-[12px] font-black text-white/50 uppercase tracking-[0.5em] italic">No Strong AI Matches</p>
+            <p className="text-[12px] font-black text-white/50 uppercase tracking-[0.5em] italic">{isSkillMatch ? 'No Shared Skills Found' : 'No Strong AI Matches'}</p>
             <p className="text-[10px] font-bold text-white/30 uppercase tracking-[0.2em] mt-3">Try editing your project to include more specific tags or description</p>
           </div>
         )

@@ -1,8 +1,10 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const flashModel = genAI.getGenerativeModel({ model: "gemini-3.8-flash" });
-const embeddingModel = genAI.getGenerativeModel({ model: "gemini-embedding-001" });
+// Give up on a slow call so the skill backup can answer
+const requestOptions = { timeout: 15000 };
+const flashModel = genAI.getGenerativeModel({ model: "gemini-3.8-flash" }, requestOptions);
+const embeddingModel = genAI.getGenerativeModel({ model: "gemini-embedding-001" }, requestOptions);
 
 async function getEmbedding(text) {
   const result = await embeddingModel.embedContent(text);

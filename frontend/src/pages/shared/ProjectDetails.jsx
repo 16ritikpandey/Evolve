@@ -35,6 +35,7 @@ import {
   CheckCircle,
 } from "lucide-react";
 import AISuggestionCard from "../../components/shared/AISuggestionCard";
+import SkillMatchNote from "../../components/shared/SkillMatchNote";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -530,6 +531,7 @@ const ProjectDetail = () => {
 
   // AI Teammates State
   const [aiTeammates, setAiTeammates] = useState([]);
+  const [isSkillMatch, setIsSkillMatch] = useState(false);
   const [loadingAITeammates, setLoadingAITeammates] = useState(false);
   const [showAITeammates, setShowAITeammates] = useState(false);
 
@@ -791,6 +793,7 @@ const ProjectDetail = () => {
         },
       );
       setAiTeammates(res.data.suggestions || []);
+      setIsSkillMatch(res.data.matchedBy === "skills");
     } catch (err) {
       console.error("Failed to fetch AI teammates", err);
     } finally {
@@ -1324,6 +1327,7 @@ const ProjectDetail = () => {
 
                     {showAITeammates && (
                       <div className="space-y-6">
+                        {!loadingAITeammates && isSkillMatch && <SkillMatchNote />}
                         {loadingAITeammates ? (
                           <div className="flex flex-col items-center justify-center py-24 gap-6 border border-white/5 bg-white/[0.01]">
                             <div className="relative w-16 h-16">
@@ -1360,7 +1364,7 @@ const ProjectDetail = () => {
                         ) : (
                           <div className="text-center py-24 border border-dashed border-white/10 bg-white/[0.01]">
                             <p className="text-[12px] font-black text-white/50 uppercase tracking-[0.5em] italic">
-                              No Strong AI Matches
+                              {isSkillMatch ? "No Shared Skills Found" : "No Strong AI Matches"}
                             </p>
                             <p className="text-[10px] font-bold text-white/30 uppercase tracking-[0.2em] mt-3">
                               Try editing your project looking for tags

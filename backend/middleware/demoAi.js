@@ -6,7 +6,8 @@ const cache = new Map();
 
 /**
  * Middleware: lets demo visitors run AI matching without spending Gemini quota on each click.
- * They can use only the sample projects, and each result is made once and then reused.
+ * They can use only the sample projects, and each AI result is made once and then reused.
+ * A failure or a skill match is kept only for ten minutes, so AI returns once it works again.
  */
 module.exports = (kind) => async (req, res, next) => {
   if (!req.user.isDemo) return next();
@@ -27,7 +28,7 @@ module.exports = (kind) => async (req, res, next) => {
   const json = res.json.bind(res);
   entry.result = new Promise((resolve) => {
     res.json = (body) => {
-      if (res.statusCode < 400) entry.expires = Date.now() + DAY;
+      if (body?.matchedBy === 'ai') entry.expires = Date.now() + DAY;
       resolve({ status: res.statusCode, body });
       return json(body);
     };

@@ -5,6 +5,7 @@ const Project = require("../models/Project");
 const User = require("../models/User");
 const auth = require("../middleware/auth");
 const demoAi = require("../middleware/demoAi");
+const matchBySkills = require("../services/skillMatch");
 
 // Every call here costs Gemini quota, so a login is required
 router.use(auth);
@@ -63,6 +64,63 @@ function getReason(reasonMap, user, index, defaultText) {
   );
 }
 
+const isSameCollege = (a, b) => {
+  const [first, second] = [a, b].map((college) => college?.toLowerCase().trim());
+  return Boolean(first && second && first === second);
+};
+
+// Ranks by embedding similarity, plus a small boost for the same college
+async function matchByAI(project, users, { mode, collegeBoost, defaultReason }) {
+  const projEmbedding = await getEmbedding(buildProjectText(project));
+  const candidates = await getCandidatesWithEmbeddings(users);
+  if (candidates.length === 0) throw new Error("No candidate could be embedded");
+
+  const top5 = candidates
+    .map(({ user, embedding }) => {
+      const sameCollege = isSameCollege(project.creator?.college, user.college);
+      const base = Math.max(Math.round(cosineSimilarity(projEmbedding, embedding) * 100), 10);
+      const score = sameCollege ? Math.min(base + collegeBoost, 99) : base;
+      return { user, score, isSameCollege: sameCollege };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+
+  // Generate reasons via Gemini Flash
+  let reasonMap = {};
+  try {
+    reasonMap = buildReasonMap(await generateMatchReasons(project, top5, mode), top5);
+  } catch (err) {
+    console.error("Reason generation failed (non-fatal):", err.message);
+  }
+
+  return top5.map((c, i) => ({
+    userId: c.user._id,
+    user: c.user,
+    matchScore: c.score,
+    isSameCollege: c.isSameCollege,
+    reason: getReason(reasonMap, c.user, i, defaultReason),
+  }));
+}
+
+// matchedBy tells the client whether this is an AI result or the skill backup
+async function suggest(project, users, options) {
+  if (users.length === 0) return { success: true, matchedBy: "ai", suggestions: [] };
+
+  try {
+    return { success: true, matchedBy: "ai", suggestions: await matchByAI(project, users, options) };
+  } catch (err) {
+    console.error("AI matching failed, matching by skills instead:", err.message);
+    const suggestions = matchBySkills(project, users).slice(0, 5).map(({ user, shared }) => ({
+      userId: user._id,
+      user,
+      matchScore: null,
+      isSameCollege: isSameCollege(project.creator?.college, user.college),
+      reason: `Skills this project mentions: ${shared.slice(0, 4).join(", ")}`,
+    }));
+    return { success: true, matchedBy: "skills", suggestions };
+  }
+}
+
 // POST /api/ai/suggest-teammates/:projectId
 router.post("/suggest-teammates/:projectId", demoAi("teammate"), async (req, res) => {
   try {
@@ -70,71 +128,20 @@ router.post("/suggest-teammates/:projectId", demoAi("teammate"), async (req, res
     const project = await Project.findById(req.params.projectId).populate("creator", "college");
     if (!project) return res.status(404).json({ message: "Project not found" });
 
-    const creatorCollege = project.creator?.college?.toLowerCase().trim();
-
-    // Build project embedding
-    const projText = buildProjectText(project);
-    const projEmbedding = await getEmbedding(projText);
-
-    // Fetch candidate students
-    const existingIds = [project.creator._id, ...(project.teamMembers || [])];
-    const rawCandidates = await User.find({
+    const existingIds = [project.creator?._id, ...(project.teamMembers || [])];
+    const students = await User.find({
       role: "student",
       _id: { $nin: existingIds },
     }).select("+embedding -password -email");
 
-    if (rawCandidates.length === 0) {
-      return res.json({ success: true, suggestions: [] });
-    }
-
-    // Generate missing embeddings
-    const candidates = await getCandidatesWithEmbeddings(rawCandidates);
-
-    if (candidates.length === 0) {
-      return res.json({ success: true, suggestions: [] });
-    }
-
-    // Score by cosine similarity WITH College Proximity Boost
-    const scored = candidates.map((c) => {
-      const rawSim = cosineSimilarity(projEmbedding, c.embedding);
-      let score = Math.max(Math.round(rawSim * 100), 10);
-
-      // Check if candidate is from the same college
-      const candidateCollege = c.user.college?.toLowerCase().trim();
-      const isSameCollege = Boolean(creatorCollege && candidateCollege && creatorCollege === candidateCollege);
-
-      // Apply a +15 point boost for same college, capped at 99
-      if (isSameCollege) {
-        score = Math.min(score + 15, 99);
-      }
-
-      return { user: c.user, score, isSameCollege };
-    });
-
-    scored.sort((a, b) => b.score - a.score);
-    const top5 = scored.slice(0, 5);
-
-    // Generate reasons via Gemini Flash
-    let reasonMap = {};
-    try {
-      const reasons = await generateMatchReasons(project, top5, "teammate");
-      reasonMap = buildReasonMap(reasons, top5);
-    } catch (err) {
-      console.error("Reason generation failed (non-fatal):", err.message);
-    }
-
-    const suggestions = top5.map((c, i) => ({
-      userId: c.user._id,
-      user: c.user,
-      matchScore: c.score,
-      isSameCollege: c.isSameCollege,
-      reason: getReason(reasonMap, c.user, i, "Their profile strongly aligns with the specific roles your team is looking for."),
+    res.json(await suggest(project, students, {
+      mode: "teammate",
+      collegeBoost: 15,
+      defaultReason: "Their profile strongly aligns with the specific roles your team is looking for.",
     }));
-
-    res.json({ success: true, suggestions });
   } catch (err) {
     console.error("suggest-teammates error:", err);
-    res.status(500).json({ message: "AI suggestion failed", error: err.message });
+    res.status(500).json({ message: "Suggestions failed" });
   }
 });
 
@@ -144,65 +151,16 @@ router.post("/suggest-mentors/:projectId", demoAi("mentor"), async (req, res) =>
     const project = await Project.findById(req.params.projectId).populate("creator", "college");
     if (!project) return res.status(404).json({ message: "Project not found" });
 
-    const creatorCollege = project.creator?.college?.toLowerCase().trim();
+    const mentors = await User.find({ role: "mentor" }).select("+embedding -password -email");
 
-    // Build project embedding
-    const projText = buildProjectText(project);
-    const projEmbedding = await getEmbedding(projText);
-
-    // Fetch all mentors
-    const rawCandidates = await User.find({ role: "mentor" }).select("+embedding -password -email");
-
-    if (rawCandidates.length === 0) {
-      return res.json({ success: true, suggestions: [] });
-    }
-
-    // Generate missing embeddings
-    const candidates = await getCandidatesWithEmbeddings(rawCandidates);
-
-    if (candidates.length === 0) {
-      return res.json({ success: true, suggestions: [] });
-    }
-
-    // Score by cosine similarity WITH slight College Proximity Boost
-    const scored = candidates.map((c) => {
-      const rawSim = cosineSimilarity(projEmbedding, c.embedding);
-      let score = Math.max(Math.round(rawSim * 100), 10);
-      
-      const candidateCollege = c.user.college?.toLowerCase().trim();
-      const isSameCollege = Boolean(creatorCollege && candidateCollege && creatorCollege === candidateCollege);
-
-      if (isSameCollege) {
-         score = Math.min(score + 10, 99); 
-      }
-
-      return { user: c.user, score, isSameCollege };
-    });
-
-    scored.sort((a, b) => b.score - a.score);
-    const top5 = scored.slice(0, 5);
-
-    // Generate reasons via Gemini Flash
-    let reasonMap = {};
-    try {
-      const reasons = await generateMatchReasons(project, top5, "mentor");
-      reasonMap = buildReasonMap(reasons, top5);
-    } catch (err) {
-      console.error("Reason generation failed (non-fatal):", err.message);
-    }
-
-    const suggestions = top5.map((c, i) => ({
-      userId: c.user._id,
-      user: c.user,
-      matchScore: c.score,
-      isSameCollege: c.isSameCollege,
-      reason: getReason(reasonMap, c.user, i, "Expertise and mentorship style aligns with your project stage."),
+    res.json(await suggest(project, mentors, {
+      mode: "mentor",
+      collegeBoost: 10,
+      defaultReason: "Expertise and mentorship style aligns with your project stage.",
     }));
-
-    res.json({ success: true, suggestions });
   } catch (err) {
     console.error("suggest-mentors error:", err);
-    res.status(500).json({ message: "AI suggestion failed", error: err.message });
+    res.status(500).json({ message: "Suggestions failed" });
   }
 });
 

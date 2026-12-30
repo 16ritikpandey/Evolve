@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 export default function AISuggestionCard({ suggestion, type, projectId }) {
   const { user, matchScore, reason, isSameCollege } = suggestion;
   const navigate = useNavigate(); // <-- Initialized navigate
+  const isAI = matchScore != null; // Skill matches have no score
   
   // State to handle the invite button loading/success
   const [inviteStatus, setInviteStatus] = useState('idle'); // 'idle' | 'loading' | 'success' | 'error'
@@ -50,9 +51,9 @@ export default function AISuggestionCard({ suggestion, type, projectId }) {
         <div className="relative">
           <div className="absolute inset-0 bg-[#e87315] blur-lg opacity-40 animate-pulse" />
           <div className="relative bg-[#e87315] border border-[#e87315] px-3 py-1.5 flex items-center gap-1.5 shadow-[0_0_20px_rgba(232,115,21,0.3)]">
-            <Sparkles size={11} className="text-black animate-pulse" />
+            {isAI && <Sparkles size={11} className="text-black animate-pulse" />}
             <span className="text-[9px] font-black text-black uppercase tracking-[0.25em]">
-              AI Match
+              {isAI ? 'AI Match' : 'Skill Match'}
             </span>
           </div>
         </div>
@@ -135,6 +136,7 @@ export default function AISuggestionCard({ suggestion, type, projectId }) {
             </div>
 
             {/* Match Score Badge (Top Right) */}
+            {isAI && (
             <div className="flex-shrink-0 ml-4 flex flex-col items-end justify-start">
               <div className="text-right">
                 <p className="text-[9px] font-black text-white/40 uppercase tracking-[0.25em] mb-1">
@@ -149,6 +151,7 @@ export default function AISuggestionCard({ suggestion, type, projectId }) {
                 </div>
               </div>
             </div>
+            )}
           </div>
 
           {/* AI Reason Section (Highly Visible Box) */}
@@ -157,7 +160,7 @@ export default function AISuggestionCard({ suggestion, type, projectId }) {
             <div className="flex items-center gap-2 mb-3 border-b border-white/5 pb-2">
               <div className="w-1.5 h-1.5 bg-[#e87315] rotate-45" />
               <p className="text-[10px] font-black text-[#e87315] uppercase tracking-[0.3em] flex items-center gap-1.5">
-                AI Reasoning
+                {isAI ? 'AI Reasoning' : 'Shared Skills'}
               </p>
             </div>
 
@@ -197,6 +200,7 @@ export default function AISuggestionCard({ suggestion, type, projectId }) {
           <div className="mt-auto pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
             
             {/* Progress Bar (Visual Match Strength) */}
+            {isAI && (
             <div className="w-full sm:w-1/2">
               <div className="flex justify-between items-center mb-2">
                 <span className="text-[9px] font-black text-white/40 uppercase tracking-[0.2em]">Alignment</span>
@@ -211,6 +215,7 @@ export default function AISuggestionCard({ suggestion, type, projectId }) {
                 />
               </div>
             </div>
+            )}
 
             {/* Action Button */}
             <button 

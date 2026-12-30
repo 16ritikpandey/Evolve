@@ -17,6 +17,7 @@ The people and projects in the demo are made up. Demo accounts can look at every
 - Separate dashboards for students, mentors and investors
 - Sign-in with email and password, Google or GitHub
 - AI matching: ranks people for a project using Gemini embeddings and cosine similarity
+- If Gemini is unavailable, matching falls back to shared skills, and the page says it is not an AI result
 - Real-time chat with typing indicators (Socket.IO)
 - Project bounties that members can claim with submitted work
 - Notifications, connection requests and an investor watchlist

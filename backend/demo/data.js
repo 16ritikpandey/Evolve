@@ -15,7 +15,7 @@ const users = [
   {
     _id: demoUserIds.mentor, name: 'Demo Mentor', email: email('mentor'), isDemo: true, role: 'mentor', ...person('female'),
     college: 'Example Institute of Technology', company: 'Example Labs', category: 'Engineering',
-    bio: 'Demo account. Sample data only.', skills: ['System Design', 'Node.js'],
+    bio: 'Demo account. Sample data only.', skills: ['System Design', 'Node.js', 'MongoDB'],
     expertise: ['Backend architecture', 'API design', 'Code review'],
   },
   {
@@ -56,7 +56,7 @@ const users = [
   {
     _id: id(22), name: 'Arnav (Sample Student)', email: email('arnav'), role: 'student', ...person('male'),
     college: 'Sample State University', bio: 'Sample profile. Trains small models that run on phones.',
-    skills: ['Python', 'TensorFlow', 'FastAPI'],
+    skills: ['Python', 'TensorFlow', 'LLM'],
   },
   {
     _id: id(23), name: 'Zoya (Sample Student)', email: email('zoya'), role: 'student', ...person('female'),
