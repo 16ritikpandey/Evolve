@@ -6,7 +6,6 @@ import { MapPin, X, LogOut, Save, Eye, EyeOff } from 'lucide-react';
 
 const MyProfile = () => {
     const { user, setUser, logout } = useAuth();
-    console.log("USER DATA:", user);
     const navigate = useNavigate();
 
     const [form, setForm] = useState({

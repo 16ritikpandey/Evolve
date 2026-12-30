@@ -178,7 +178,6 @@ io.on("connection", (socket) => {
   // Use the userId from the auth middleware
   if (socket.userId) {
     socket.join(socket.userId);
-    console.log(`User connected and joined room: ${socket.userId}`);
   }
 
   // --- Existing Messaging Logic ---
@@ -215,10 +214,6 @@ io.on("connection", (socket) => {
 
   socket.on("leave_project", (projectId) => {
     socket.leave(`project:${projectId}`);
-  });
-
-  socket.on("disconnect", () => {
-    console.log(`User disconnected: ${socket.userId}`);
   });
 });
 

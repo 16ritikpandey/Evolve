@@ -19,10 +19,6 @@ export const initSocket = (token) => {
         reconnectionDelay: 1000,
     });
 
-    socket.on('connect', () => {
-        console.log('Socket Connected:', socket.id);
-    });
-
     socket.on('connect_error', (err) => {
         console.error('Socket Connection Error:', err.message);
     });

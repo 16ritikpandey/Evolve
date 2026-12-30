@@ -13,13 +13,10 @@ passport.use(
     },
     async (accessToken, refreshToken, profile, done) => {
       try {
-        console.log('Google Profile:', profile); // Debug log
-
         // Check if user exists
         let user = await User.findOne({ email: profile.emails[0].value });
 
         if (user) {
-          console.log('Existing user found:', user.email);
           return done(null, user);
         }
 
@@ -33,7 +30,6 @@ passport.use(
         });
 
         await user.save();
-        console.log('New user created:', user.email);
         done(null, user);
       } catch (err) {
         console.error('Google OAuth Error:', err);
@@ -53,8 +49,6 @@ passport.use(
     },
     async (accessToken, refreshToken, profile, done) => {
       try {
-        console.log('GitHub Profile:', profile);
-
         const email = profile.emails?.[0]?.value || `${profile.username}@github.oauth`;
         
         let user = await User.findOne({ email });

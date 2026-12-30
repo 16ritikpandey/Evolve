@@ -434,11 +434,8 @@ const Onboarding = () => {
         targetStages
       };
 
-      console.log("FINAL PAYLOAD:", payload);
-
       const response = await authAPI.completeOnboarding(payload);
       const updatedUser = response.data.user;
-      console.log("UPDATED USER FROM API:", updatedUser); 
 
       // FORCE UPDATE
       localStorage.setItem('user', JSON.stringify(updatedUser));

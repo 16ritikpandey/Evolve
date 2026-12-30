@@ -25,10 +25,7 @@ router.post('/login', login);
 router.get('/me', auth, getMe);
 
 // Complete Profile Onboarding
-router.patch('/onboarding', auth, (req, res, next) => {
-  console.log("ROUTE HIT: /onboarding");
-  next();
-}, completeOnboarding);
+router.patch('/onboarding', auth, completeOnboarding);
 
 // Change Password
 router.put('/change-password', auth, changePassword);
@@ -50,8 +47,6 @@ router.get('/google/callback',
     failureRedirect: `${CLIENT_URL}/get-started` 
   }),
   (req, res) => {
-    console.log('Google callback hit, user:', req.user.email);
-    
     // Generate JWT
     const token = jwt.sign(
       { userId: req.user._id }, 
@@ -79,8 +74,6 @@ router.get('/github/callback',
     failureRedirect: `${CLIENT_URL}/get-started` 
   }),
   (req, res) => {
-    console.log('GitHub callback hit, user:', req.user.email);
-    
     // Generate JWT
     const token = jwt.sign(
       { userId: req.user._id }, 
