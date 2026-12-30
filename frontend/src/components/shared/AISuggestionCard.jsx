@@ -5,7 +5,7 @@ import { projectAPI } from '../../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function AISuggestionCard({ suggestion, type, projectId }) {
-  const { user, matchScore, reason, isSameCollege } = suggestion;
+  const { user, matchScore, reason, reasonBy, isSameCollege } = suggestion;
   const navigate = useNavigate(); // <-- Initialized navigate
   const isAI = matchScore != null; // Skill matches have no score
   
@@ -154,13 +154,14 @@ export default function AISuggestionCard({ suggestion, type, projectId }) {
             )}
           </div>
 
-          {/* AI Reason Section (Highly Visible Box) */}
+          {/* Reason Section (Highly Visible Box) */}
+          {reason && (
           <div className="relative bg-white/[0.03] border border-white/10 group-hover/card:border-[#e87315]/30 group-hover/card:bg-[#e87315]/[0.02] p-4 sm:p-5 mb-6 flex-grow transition-all duration-300">
             {/* Header */}
             <div className="flex items-center gap-2 mb-3 border-b border-white/5 pb-2">
               <div className="w-1.5 h-1.5 bg-[#e87315] rotate-45" />
               <p className="text-[10px] font-black text-[#e87315] uppercase tracking-[0.3em] flex items-center gap-1.5">
-                {isAI ? 'AI Reasoning' : 'Shared Skills'}
+                {reasonBy === 'ai' ? 'AI Reasoning' : 'Shared Skills'}
               </p>
             </div>
 
@@ -169,6 +170,7 @@ export default function AISuggestionCard({ suggestion, type, projectId }) {
               "{reason}"
             </p>
           </div>
+          )}
 
           {/* Skills Section */}
           {user.skills && user.skills.length > 0 && (

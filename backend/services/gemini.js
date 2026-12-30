@@ -3,14 +3,14 @@ const { GoogleGenerativeAI } = require("@google/generative-ai");
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 // Give up on a slow call so the skill backup can answer
 const requestOptions = { timeout: 15000 };
-// One sentence per match needs little thinking, and the ranking is already done if this times out
-const flashModel = genAI.getGenerativeModel(
+// Tried in order: the lighter model answers when the first is overloaded. One sentence needs little thinking.
+const reasonModels = ["gemini-3.8-flash", "gemini-3.5-flash-lite"].map((model) => genAI.getGenerativeModel(
   {
-    model: "gemini-3.8-flash",
+    model,
     generationConfig: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "low" } },
   },
-  { timeout: 30000 }
-);
+  { timeout: 10000 }
+));
 const embeddingModel = genAI.getGenerativeModel({ model: "gemini-embedding-001" }, requestOptions);
 
 async function getEmbedding(text) {
@@ -29,6 +29,20 @@ function cosineSimilarity(vecA, vecB) {
   }
   if (normA === 0 || normB === 0) return 0;
   return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
+}
+
+async function writeReasons(prompt) {
+  let lastError;
+  for (const model of reasonModels) {
+    try {
+      const result = await model.generateContent(prompt);
+      return JSON.parse(result.response.text().replace(/```json|```/g, "").trim());
+    } catch (err) {
+      console.error(`${model.model} gave no match reasons:`, err.message);
+      lastError = err;
+    }
+  }
+  throw lastError;
 }
 
 async function generateMatchReasons(project, topCandidates, mode) {
@@ -78,9 +92,7 @@ Return ONLY a valid JSON array in this exact format:
 ]
 `;
 
-  const result = await flashModel.generateContent(prompt);
-  const text = result.response.text().replace(/```json|```/g, "").trim();
-  return JSON.parse(text);
+  return writeReasons(prompt);
 }
 
 module.exports = { getEmbedding, cosineSimilarity, generateMatchReasons };

@@ -55,13 +55,16 @@ function buildReasonMap(reasons, top5) {
   return map;
 }
 
-function getReason(reasonMap, user, index, defaultText) {
-  const idStr = user._id.toString();
-  return (
-    reasonMap[idStr] ||
-    reasonMap[`pos_${index}`] ||
-    defaultText
-  );
+const skillReason = (shared) => `Skills this project mentions: ${shared.slice(0, 4).join(", ")}`;
+
+// reasonBy tells the client who wrote the reason; it is null when there is none
+function getReason(reasonMap, project, user, index) {
+  const written = reasonMap[user._id.toString()] || reasonMap[`pos_${index}`];
+  if (written) return { reason: written, reasonBy: "ai" };
+
+  const [match] = matchBySkills(project, [user]);
+  if (match) return { reason: skillReason(match.shared), reasonBy: "skills" };
+  return { reason: null, reasonBy: null };
 }
 
 const isSameCollege = (a, b) => {
@@ -70,7 +73,7 @@ const isSameCollege = (a, b) => {
 };
 
 // Ranks by embedding similarity, plus a small boost for the same college
-async function matchByAI(project, users, { mode, collegeBoost, defaultReason }) {
+async function matchByAI(project, users, { mode, collegeBoost }) {
   const projEmbedding = await getEmbedding(buildProjectText(project));
   const candidates = await getCandidatesWithEmbeddings(users);
   if (candidates.length === 0) throw new Error("No candidate could be embedded");
@@ -98,7 +101,7 @@ async function matchByAI(project, users, { mode, collegeBoost, defaultReason }) 
     user: c.user,
     matchScore: c.score,
     isSameCollege: c.isSameCollege,
-    reason: getReason(reasonMap, c.user, i, defaultReason),
+    ...getReason(reasonMap, project, c.user, i),
   }));
 }
 
@@ -115,7 +118,8 @@ async function suggest(project, users, options) {
       user,
       matchScore: null,
       isSameCollege: isSameCollege(project.creator?.college, user.college),
-      reason: `Skills this project mentions: ${shared.slice(0, 4).join(", ")}`,
+      reason: skillReason(shared),
+      reasonBy: "skills",
     }));
     return { success: true, matchedBy: "skills", suggestions };
   }
@@ -137,7 +141,6 @@ router.post("/suggest-teammates/:projectId", demoAi("teammate"), async (req, res
     res.json(await suggest(project, students, {
       mode: "teammate",
       collegeBoost: 15,
-      defaultReason: "Their profile strongly aligns with the specific roles your team is looking for.",
     }));
   } catch (err) {
     console.error("suggest-teammates error:", err);
@@ -156,7 +159,6 @@ router.post("/suggest-mentors/:projectId", demoAi("mentor"), async (req, res) =>
     res.json(await suggest(project, mentors, {
       mode: "mentor",
       collegeBoost: 10,
-      defaultReason: "Expertise and mentorship style aligns with your project stage.",
     }));
   } catch (err) {
     console.error("suggest-mentors error:", err);

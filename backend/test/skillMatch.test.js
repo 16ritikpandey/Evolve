@@ -43,6 +43,14 @@ test("a working Gemini gives an AI result with a score", async () => {
   assert.equal(typeof body.suggestions[0].matchScore, "number");
 });
 
+test("without AI reasons, an AI match shows shared skills and never a made-up reason", async () => {
+  const { body } = await match("mentors");
+  const byName = Object.fromEntries(body.suggestions.map((s) => [s.user.name, s]));
+  assert.equal(byName.Both.reasonBy, "skills");
+  assert.match(byName.Both.reason, /Node\.js, React/);
+  assert.equal(byName.None.reason, null);
+});
+
 test("when Gemini fails, mentors are ranked by shared skills and marked as such", async () => {
   geminiWorks = false;
   const res = await match("mentors");

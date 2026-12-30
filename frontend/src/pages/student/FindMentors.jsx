@@ -29,7 +29,7 @@ const StatusBadge = ({ status }) => {
 };
 
 // ── Mentor Card (Updated to support AI Match Info) ────────────────────────────
-const MentorCard = ({ mentor, isAccepted, isPending, matchScore, aiReason, isSkillMatch, rank }) => {
+const MentorCard = ({ mentor, isAccepted, isPending, matchScore, reason, reasonBy, rank }) => {
   const [connecting, setConnecting] = useState(false);
   const [localPending, setLocalPending] = useState(isPending);
   const navigate = useNavigate();
@@ -98,13 +98,13 @@ const MentorCard = ({ mentor, isAccepted, isPending, matchScore, aiReason, isSki
           <p className="text-[11px] sm:text-[12px] font-bold text-white/60 uppercase tracking-[0.4em] italic truncate">{mentor.role}</p>
         </div>
 
-        {/* AI Match Reason Block */}
-        {aiReason && (
+        {/* Match Reason Block */}
+        {reason && (
           <div className="relative bg-[#080808] border-l-2 border-[#e87315]/40 px-3.5 py-3">
             <p className="text-[9px] font-black text-[#e87315]/70 uppercase tracking-[0.3em] mb-1.5 flex items-center gap-1.5">
-              {isSkillMatch ? 'Shared skills' : <><Sparkles size={10} /> AI Reason</>}
+              {reasonBy === 'ai' ? <><Sparkles size={10} /> AI Reason</> : 'Shared skills'}
             </p>
-            <p className="text-[11px] sm:text-[12px] text-white/65 font-medium leading-relaxed italic">"{aiReason}"</p>
+            <p className="text-[11px] sm:text-[12px] text-white/65 font-medium leading-relaxed italic">"{reason}"</p>
           </div>
         )}
 
@@ -114,7 +114,7 @@ const MentorCard = ({ mentor, isAccepted, isPending, matchScore, aiReason, isSki
           <div className="p-3 sm:p-4 text-center"><p className="text-[9px] sm:text-[10px] font-black text-white/50 uppercase tracking-widest mb-1.5">Reply</p><span className="text-[13px] sm:text-[14px] font-black text-[#e87315] italic">{mentor.responseTime?.replace('< ', '') || '48 hrs'}</span></div>
         </div>
         
-        {!aiReason && (
+        {!reason && (
           <p className="text-[11px] sm:text-[12px] font-medium text-white/50 leading-relaxed italic line-clamp-2 uppercase tracking-tight">"{mentor.bio}"</p>
         )}
 
@@ -434,8 +434,8 @@ const FindMentors = () => {
                 isAccepted={acceptedMentors.has(suggestion.user?._id?.toString())} 
                 isPending={connectedMentors.has(suggestion.user?._id?.toString())} 
                 matchScore={suggestion.matchScore}
-                aiReason={suggestion.reason}
-                isSkillMatch={isSkillMatch}
+                reason={suggestion.reason}
+                reasonBy={suggestion.reasonBy}
                 rank={index}
               />
             ))}
